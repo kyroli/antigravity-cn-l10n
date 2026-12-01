@@ -976,6 +976,7 @@
         ],
         "cloudTexts": [
             "Ask anything, @ to mention, / for actions",
+            "Available on paid Google AI Pro and Ultra plans. Not included with your current plan.",
             "Claude and GPT models",
             "Five Hour Limit Remaining",
             "For most deep reasoning and complex problems",
@@ -984,6 +985,7 @@
             "For your hardest, long-horizon tasks",
             "Gemini Models",
             "Message subagent, @ to mention, / for actions",
+            "Paid Pro",
             "Showing the last good view.json; the current file is not valid JSON.",
             "Showing the last good view.json; the current file is over 64 KB.",
             "the narrator's view failed (it navigated away)",
