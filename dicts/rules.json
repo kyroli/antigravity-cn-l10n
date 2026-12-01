@@ -4443,5 +4443,97 @@
     {
         "pattern": "^Show ([^.!?\\n]{1,30})$",
         "replacement": "显示 $1"
+    },
+    {
+        "pattern": "^and (\\d+) others?$",
+        "replacement": "以及其他 $1 人"
+    },
+    {
+        "pattern": "^(\\d+) others?$",
+        "replacement": "其他 $1 人"
+    },
+    {
+        "pattern": "^(\\d+) (?:person|people)$",
+        "replacement": "$1 人"
+    },
+    {
+        "pattern": "^React with (.+)$",
+        "replacement": "使用 $1 回应",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^(.+?) reacted with (.+)$",
+        "replacement": "$1 使用 $2 做出了回应",
+        "rawGroups": [
+            1,
+            2
+        ]
+    },
+    {
+        "pattern": "^Couldn't load (.+?) title$",
+        "replacement": "无法加载 $1 标题",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^You don't have access to this (.+?), so its title couldn't be added\\.$",
+        "replacement": "您无权访问此 $1，因此无法添加其标题。",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Timed out fetching the (.+?)'s title\\.$",
+        "replacement": "获取此 $1 的标题超时。",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Couldn't fetch the (.+?)'s title\\.$",
+        "replacement": "无法获取此 $1 的标题。",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Edit (.+?) in chat$",
+        "replacement": "在对话中编辑 $1",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Add & apply (.+)$",
+        "replacement": "添加并应用 $1",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Enable & apply (.+)$",
+        "replacement": "启用并应用 $1",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Retry loading sign-in for (.+)$",
+        "replacement": "重试加载 $1 的登录信息",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^(.+?) that may offload routine steps to (.+?)\\. Same (.+?)-level quality, fewer tokens used\\.$",
+        "replacement": "由 $1 主导，可将常规步骤分流至 $2，保持同等 $3 级质量，Token 消耗更少。",
+        "rawGroups": [
+            1,
+            2,
+            3
+        ]
     }
 ]

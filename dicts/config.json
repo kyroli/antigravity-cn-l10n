@@ -214,7 +214,8 @@
         "topic",
         "value",
         "worker",
-        "diff"
+        "diff",
+        "people"
     ],
     "protectedFiles": [
         "LICENSE",
@@ -879,6 +880,7 @@
             "cobrief",
             "Command Shift A",
             "Commit",
+            "CoreWeave Forge Agent Lens",
             "Critique",
             "cubic-bezier(0.23, 1, 0.32, 1)",
             "Dansk",
@@ -899,6 +901,7 @@
             "Flash",
             "Flash Lite",
             "Fork",
+            "frame-ancestors 'none'",
             "Frameworks",
             "Fuchsia",
             "Gemini Flash Next",
@@ -919,6 +922,7 @@
             "Jetski",
             "JJ worktree",
             "Kling AI",
+            "Legal Data Hunter",
             "Levels.fyi",
             "Linux",
             "MacOS",
@@ -974,7 +978,10 @@
             "Ask anything, @ to mention, / for actions",
             "Claude and GPT models",
             "Five Hour Limit Remaining",
+            "For most deep reasoning and complex problems",
             "For paid Pro plans, Argon quota is separate. Higher Argon quota (included as part of the larger Gemini quota bucket) is available on Ultra plans.",
+            "For speed and efficiency in execution tasks",
+            "For your hardest, long-horizon tasks",
             "Gemini Models",
             "Message subagent, @ to mention, / for actions",
             "Showing the last good view.json; the current file is not valid JSON.",
@@ -1011,7 +1018,8 @@
             "^The SSH config file must be on one of this computer's drives \\(got (.+)\\)\\.$",
             "^The SSH config file can't be on a network share \\((.+)\\)\\.$",
             "^(.+?)\\. Hide plan$",
-            "^(.+?)\\. Show plan$"
+            "^(.+?)\\. Show plan$",
+            "^(.+?) that may offload routine steps to (.+?)\\. Same (.+?)-level quality, fewer tokens used\\.$"
         ],
         "ignoredTemplates": [
             "Open ${0}",
