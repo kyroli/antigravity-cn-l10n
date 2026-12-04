@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "repo": "kyroli/antigravity-cn-l10n",
   "branch": "main",
-  "targetVersion": "2.37.0",
-  "revision": "66c41fc5deb8",
+  "targetVersion": "2.38.0",
+  "revision": "546cf6d90949",
   "files": {
     "Antigravity-L10n.bat": {
       "sha256": "d02b19f7a3397c229f50835adb3420b490a5c9f074b7da0d5fb7168c3d99e8c9",
@@ -14,31 +14,31 @@
       "size": 745
     },
     "dicts/agents.json": {
-      "sha256": "d3006a164cc423456b86f445f517d3a8a75bdab52e9132e31a3bf1db5373ae67",
-      "size": 45354
+      "sha256": "16806c81b00169bb8106a2e9dd905621b41b4b2633972d98fc860ed3744d8d00",
+      "size": 52397
     },
     "dicts/common.json": {
-      "sha256": "03fd2b9e3dd45f3d8e5d21fdecc8ceb627d5df36ef432bcd217ead89aaaa1096",
-      "size": 307196
+      "sha256": "961df4a84e063967f435c8e09e32d41a11816179201419c36cbc6c55d28f9fa9",
+      "size": 327222
     },
     "dicts/config.json": {
-      "sha256": "6f18b9abd7f8aad391432d1bb034b3fcd3d39943261873288286b56e6add5e96",
-      "size": 36279
+      "sha256": "fba30c5810bc81ed78ddde364cd9fc35bccf3012cbdd404ec01401481d8fdc89",
+      "size": 45220
     },
     "dicts/fragments.json": {
-      "sha256": "d17960d54369a15fd8d5a0cef8e10c5174e8bce06a5c55d12e24fb471d161e84",
-      "size": 14307
+      "sha256": "bb089f5a00e8cf44a1b238b6de08a5eda5fe0087e086a7d3e4ebe9ad2ad16886",
+      "size": 16009
     },
     "dicts/menus.json": {
-      "sha256": "383743dde63cc0735f7cd8d9e77ed7a2ef713add5c7358e4f23b3a69fca7fec6",
-      "size": 20727
+      "sha256": "bc5b39e4bc3e8653fe6e0cab7b9e927e04809deb20c3f05cd346650b79db5699",
+      "size": 20768
     },
     "dicts/rules.json": {
-      "sha256": "3ecdcd5a451eedb05ab999feb51b2d5b44e97fd064b2c5dbd3e3788576b09a6a",
-      "size": 130183
+      "sha256": "fe225df1fe8c10ef3e8672b2294a500ae7176c78687fc803322b45550de81634",
+      "size": 138664
     },
     "package.json": {
-      "sha256": "b44b6659edc78ae6d1e39b3a15597bf13f9ca7425058c284b708a59ce36227df",
+      "sha256": "062e371590ff7a7581a0900368e5f910ce4634d4a95ac694fc3f836f0167f85b",
       "size": 519
     },
     "patch.js": {

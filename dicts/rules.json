@@ -2085,8 +2085,22 @@
         ]
     },
     {
+        "pattern": "^Trust folders in (.+)\\?$",
+        "replacement": "信任 $1 中的文件夹吗？",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
         "pattern": "^Trust (.+)\\?$",
         "replacement": "信任 $1 吗？",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Trust ([^?]+)$",
+        "replacement": "信任 $1",
         "rawGroups": [
             1
         ]
@@ -2401,6 +2415,13 @@
         "replacement": "删除 $1 的 Cookie",
         "rawGroups": [
             1
+        ]
+    },
+    {
+        "pattern": "^([A-Za-z]+) cookies for (.+)$",
+        "replacement": "$1 $2 的 Cookie",
+        "rawGroups": [
+            2
         ]
     },
     {
@@ -3086,13 +3107,6 @@
         ]
     },
     {
-        "pattern": "^No server is listening on port (\\S+) inside the remote workspace\\. Start it, or ask the agent to, then retry\\.$",
-        "replacement": "远程工作区内端口 $1 上没有服务器在监听。请先启动服务或让 Agent 启动后再重试。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
         "pattern": "^(.+?)\\. View site information$",
         "replacement": "$1。查看站点信息"
     },
@@ -3385,6 +3399,10 @@
         "replacement": "归档$1失败"
     },
     {
+        "pattern": "^Failed to create (.+?) project$",
+        "replacement": "创建$1项目失败"
+    },
+    {
         "pattern": "^Failed to create ([^.!?\\n]{1,30})$",
         "replacement": "创建$1失败"
     },
@@ -3626,6 +3644,18 @@
         ]
     },
     {
+        "pattern": "^Configure global network secrets and environment variables for your (.+?) environments\\.$",
+        "replacement": "为您的$1环境配置全局网络密钥和环境变量。"
+    },
+    {
+        "pattern": "^Configure global network secrets for your (.+?) environments\\.$",
+        "replacement": "为您的$1环境配置全局网络密钥。"
+    },
+    {
+        "pattern": "^Configure what the agent can do in local and (.+?) conversations\\.$",
+        "replacement": "配置 Agent 在本地和$1对话中可执行的操作。"
+    },
+    {
         "pattern": "^Configure (.+)$",
         "replacement": "配置 $1",
         "rawGroups": [
@@ -3738,8 +3768,8 @@
         "replacement": "没有匹配的$1"
     },
     {
-        "pattern": "^No remote ([^.!?\\n]{1,30})$",
-        "replacement": "没有远程$1"
+        "pattern": "^No (remote|personal|team|local) (.+)$",
+        "replacement": "暂无$1$2"
     },
     {
         "pattern": "^Remove context from (.+)$",
@@ -3960,13 +3990,6 @@
     {
         "pattern": "^(.+?) CEL values$",
         "replacement": "$1 CEL 值",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Connect an account for (.+?) so the agent can run automations\\.$",
-        "replacement": "请连接 $1 账号，以便 Agent 运行自动化任务。",
         "rawGroups": [
             1
         ]
@@ -4441,6 +4464,14 @@
         ]
     },
     {
+        "pattern": "^Show (.+?) more \\((.+?) remaining\\)$",
+        "replacement": "显示另外 $1 项（剩余 $2 项）",
+        "rawGroups": [
+            1,
+            2
+        ]
+    },
+    {
         "pattern": "^Show ([^.!?\\n]{1,30})$",
         "replacement": "显示 $1"
     },
@@ -4535,5 +4566,279 @@
             2,
             3
         ]
+    },
+    {
+        "pattern": "^(.+?) is offline$",
+        "replacement": "$1 已离线",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^The (.+?) workspace is not running$",
+        "replacement": "$1工作区未运行"
+    },
+    {
+        "pattern": "^No server is listening on port (\\S+) inside the (.+?) workspace\\. Start it, or ask the agent to, then retry\\.$",
+        "replacement": "$2工作区内的端口 $1 上没有正在监听的服务器。请先启动它或让 Agent 启动，然后重试。",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Location:\\s*(.+)$",
+        "replacement": "位置：$1"
+    },
+    {
+        "pattern": "^Permanently delete your (.+?) conversations, projects, scheduled tasks, connected plugins and settings\\. Data in the desktop app and your Google account are not affected\\.$",
+        "replacement": "永久删除您的$1对话、项目、定时任务、已关联插件与设置。桌面端应用和 Google 账户中的数据不受影响。"
+    },
+    {
+        "pattern": "^Permission for (.+)$",
+        "replacement": "$1 的权限",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Chrome:\\s*(.+)$",
+        "replacement": "Chrome：$1",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Changes take effect after restarting (.+)\\.$",
+        "replacement": "更改将在重启 $1 后生效。",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Saved Gemini API key ending in (.+)$",
+        "replacement": "已保存尾号为 $1 的 Gemini API 密钥",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^,\\s*expires (.+)$",
+        "replacement": "，有效期至 $1",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^·\\s*Expires (.+?) \\((.+?)d left\\)$",
+        "replacement": "· 有效期至 $1（剩余 $2 天）",
+        "rawGroups": [
+            1,
+            2
+        ]
+    },
+    {
+        "pattern": "^Controls permissions for (.+?) conversations\\.$",
+        "replacement": "控制$1对话的权限。"
+    },
+    {
+        "pattern": "^Untrust (.+)$",
+        "replacement": "取消信任 $1",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Failed:\\s*(.+)$",
+        "replacement": "失败：$1",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Relaunch (.+?) for (.+)$",
+        "replacement": "重新启动 $1 以启用 $2",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Always allow (.+?) \\(still asks before deleting or sending\\)$",
+        "replacement": "始终允许 $1（删除或发送前仍会询问）",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Never allow (.+)$",
+        "replacement": "永不允许 $1",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^·\\s*verified by (.+)$",
+        "replacement": "· 已由 $1 验证",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Verified by (.+)$",
+        "replacement": "已由 $1 验证",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^([<>]?\\d[\\d.,KMBkmb+]*)\\s+users?$",
+        "replacement": "$1 位用户",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Your connection expired\\. Enter your (.+?) to reconnect\\.$",
+        "replacement": "您的连接已过期。请输入您的 $1 以重新连接。"
+    },
+    {
+        "pattern": "^Enter your (.+?) to connect an account\\.$",
+        "replacement": "请输入您的 $1 以关联账户。"
+    },
+    {
+        "pattern": "^Enter your (.+?) to continue to OAuth sign-in\\.$",
+        "replacement": "请输入您的 $1 以继续 OAuth 登录。"
+    },
+    {
+        "pattern": "^(.+?),\\s*Offline$",
+        "replacement": "$1，离线",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Clone from (.+)$",
+        "replacement": "从$1克隆"
+    },
+    {
+        "pattern": "^Context window about (\\d+)% full, compacted since the last response$",
+        "replacement": "上下文窗口约已使用 $1%，自上次回复以来已压缩",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^(\\d+)% of the context window used$",
+        "replacement": "上下文窗口已使用 $1%",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Upload (.+?) to Remote$",
+        "replacement": "将 $1 上传至远程",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Upload all local \\((\\d+)\\)$",
+        "replacement": "上传全部本地技能 ($1)",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Connect an account for (.+?) so the agent can run automations while you're offline\\.$",
+        "replacement": "为 $1 关联账户，以便 Agent 在您离线时运行自动化任务。",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Live tab of (.+)$",
+        "replacement": "$1 的实时标签页",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Keyboard input for (.+)$",
+        "replacement": "$1 的键盘输入",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^(.+?) waits while you use its tab; other agents keep working\\. Select Done to hand the tab back\\.$",
+        "replacement": "您使用此标签页期间，$1 将暂停等待；其他 Agent 继续工作。选择“完成”可将标签页交还给它。",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^(.+?) has stopped; other agents keep working\\. The tab is yours until you select Done\\.$",
+        "replacement": "$1 已停止；其他 Agent 继续工作。在选择“完成”之前，此标签页归您控制。",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^(\\d+) banked resets$",
+        "replacement": "$1 次备存重置",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Use banked reset \\((\\d+) left\\)$",
+        "replacement": "使用备存重置（剩余 $1 次）",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^(\\d+) banked resets? available$",
+        "replacement": "有 $1 次备存重置可用",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^No cookies found for (.+?) in Chrome\\.$",
+        "replacement": "在 Chrome 中未找到 $1 的 Cookie。",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Delete all (.+?) data\\?$",
+        "replacement": "删除所有$1 数据？"
+    },
+    {
+        "pattern": "^Delete all (.+?) data$",
+        "replacement": "删除所有$1 数据"
+    },
+    {
+        "pattern": "^(.+? Agents) Data$",
+        "replacement": "$1 数据"
+    },
+    {
+        "pattern": "^Messaging subagents isn't supported in (.+?) conversations yet\\.$",
+        "replacement": "$1对话暂不支持向子 Agent 发送消息。"
+    },
+    {
+        "pattern": "^Project ID:\\s*(.+)$",
+        "replacement": "项目 ID：$1",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Search (Remote|Personal|Team|Workspaces|Projects)(?:\\.{3}|…)$",
+        "replacement": "搜索$1..."
+    },
+    {
+        "pattern": "^Your (.+?) setting$",
+        "replacement": "您的$1设置"
     }
 ]

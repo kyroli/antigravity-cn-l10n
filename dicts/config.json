@@ -215,7 +215,22 @@
         "value",
         "worker",
         "diff",
-        "people"
+        "people",
+        "action",
+        "always",
+        "element",
+        "hidden",
+        "import",
+        "location",
+        "purchase",
+        "role",
+        "site",
+        "trust",
+        "trusted",
+        "untrust",
+        "upload",
+        "uploading",
+        "verified"
     ],
     "protectedFiles": [
         "LICENSE",
@@ -631,6 +646,120 @@
                     "replace": "。"
                 }
             ]
+        },
+        {
+            "containerPattern": "^(?:This will restore your .+? back to 100% using your (?:soonest-expiring banked reset|banked reset)+ \\(.+?\\)\\. You will have .+? remaining afterwards\\.|这将使用您.+?将 .+? 恢复至 100% \\(.+?\\)。之后您还将剩余 .+?。)$",
+            "nodeReplacements": [
+                {
+                    "match": "^This will restore your$",
+                    "replace": "这将使用您"
+                },
+                {
+                    "match": "^back to 100% using your$",
+                    "replace": "恢复至 100%（采用"
+                },
+                {
+                    "match": "^soonest-expiring banked reset$",
+                    "replace": "最快过期的备存重置"
+                },
+                {
+                    "match": "^banked reset$",
+                    "replace": "备存重置"
+                },
+                {
+                    "match": "^\\)\\. You will have$",
+                    "replace": "）。之后您还将剩余"
+                },
+                {
+                    "match": "^remaining afterwards\\.$",
+                    "replace": "。"
+                }
+            ]
+        },
+        {
+            "containerPattern": "^(?:Delete .+?\\? (?:This removes it from your remote personal skills\\.|This removes it from your config directory\\.)+|删除 .+? 吗？.+)$",
+            "nodeReplacements": [
+                {
+                    "match": "^Delete $",
+                    "replace": "删除 "
+                },
+                {
+                    "match": "^\\?$",
+                    "replace": " 吗？"
+                },
+                {
+                    "match": "^This removes it from your remote personal skills\\.$",
+                    "replace": "这将从您的远程个人技能中移除它。"
+                },
+                {
+                    "match": "^This removes it from your config directory\\.$",
+                    "replace": "这将从您的配置目录中移除它。"
+                }
+            ]
+        },
+        {
+            "containerPattern": "^(?:You're in control — the agent has stopped\\. Finish in .+, then message the agent if you want it to continue\\.|您已接管控制 — Agent 已停止。请在.+中完成操作，如需其继续请给 Agent 发消息。)$",
+            "nodeReplacements": [
+                {
+                    "match": "^You're in control — the agent has stopped\\. Finish in$",
+                    "replace": "您已接管控制 — Agent 已停止。请在"
+                },
+                {
+                    "match": "^the app$",
+                    "replace": "该应用"
+                },
+                {
+                    "match": "^, then message the agent if you want it to continue\\.$",
+                    "replace": "中完成操作，如需其继续请给 Agent 发消息。"
+                }
+            ]
+        },
+        {
+            "containerPattern": "^(?:(?:Allow .+\\?)?(?:A sensitive action is waiting\\.)? Open .+ to approve or take over\\.|(?:是否允许 .+？)?(?:有一项敏感操作正在等待处理。)?请在.+中打开以批准或接管。)$",
+            "nodeReplacements": [
+                {
+                    "match": "^A sensitive action is waiting\\.$",
+                    "replace": "有一项敏感操作正在等待处理。"
+                },
+                {
+                    "match": "^Open $",
+                    "replace": "请在 "
+                },
+                {
+                    "match": "^the app$",
+                    "replace": "该应用"
+                },
+                {
+                    "match": "^ to approve or take over\\.$",
+                    "replace": " 中打开以批准或接管。"
+                }
+            ]
+        },
+        {
+            "containerPattern": "^(?:Runs\\s+.+?\\s+on this computer(?:,\\s*in the same conversation)?\\.|运行：.+?（在此电脑上）.*)$",
+            "matchNested": true,
+            "nodeReplacements": [
+                {
+                    "match": "^Runs$",
+                    "replace": "运行："
+                },
+                {
+                    "match": "^in$",
+                    "replace": "，所属项目："
+                },
+                {
+                    "match": "^with$",
+                    "replace": "，使用模型"
+                },
+                {
+                    "match": "^on this computer$",
+                    "replace": "（在此电脑上）"
+                },
+                {
+                    "match": "^in the same conversation$",
+                    "replace": "在同一对话中"
+                }
+            ]
         }
     ],
     "frame": {
@@ -845,34 +974,52 @@
     },
     "audit": {
         "preservedTerms": [
-            "[data-step-list] > :not([data-step-rows]):not(:has([data-step-rows])):not([role=\"separator\"]), [data-step-rows] > :not([role=\"separator\"])",
-            "@all 2",
-            "~/.ssh/config (default)",
+            "0 0 0 1px rgba(255,255,255,0.55)",
+            "0 0 0 1px rgba(255,255,255,0.75)",
+            "0 1px 2px rgba(0,0,0,.18),0 6px 16px -4px rgba(0,0,0,.28)",
             "1 1 auto",
+            "1px solid rgba(0,0,0,.12)",
+            "1px solid rgba(255,255,255,.12)",
+            "a code kbd pre samp script style chat-mention",
             "a Network Secret",
+            "a separate menu bar snapshot (include_menubar)",
+            "abandoned before fulfill",
+            "ACTION_NOT_SUPPORTED: background keys are not available on this computer",
+            "ACTION_NOT_SUPPORTED: window-scoped coordinates are not available on this computer",
             "actuator-wide fence lifted at subscribe",
             "ADEX",
             "Adspirer Marketing Analytics",
             "Agent",
+            "agent paused",
+            "agent taken over",
+            "AgentBrowserController is not initialized",
+            "ai studio",
+            "alias count",
+            "@all 2",
             "already canceling",
             "Amend",
             "an Environment Variable",
+            "another app, window or generation",
             "Antigravity",
             "Any.do",
             "api.example.com, *.example.com",
+            "app policies",
+            "app policy changed",
             "Artifact",
             "Artifacts",
             "AudioContext closed before fallback capture could start",
             "AudioWorklet and ScriptProcessorNode are unavailable",
             "Authorization",
+            "AX snapshot diffs",
+            "background input",
             "Bahasa Indonesia",
-            "BASH_ENV CDPATH ENV FPATH GIT_EXEC_PATH GIT_SSH GIT_SSH_COMMAND HOME HTTPS_PROXY HTTP_PROXY IFS LANG LANGUAGE LC_ALL LD_AUDIT LD_LIBRARY_PATH LD_PRELOAD LOGNAME NODE_OPTIONS NO_PROXY OLDPWD PATH PERL5OPT PROMPT_COMMAND PWD PYTHONPATH RUBYOPT SHELL SSL_CERT_DIR SSL_CERT_FILE TERM TMPDIR USER XDG_CACHE_HOME XDG_CONFIG_HOME XDG_DATA_HOME",
             "Basic",
             "Bearer",
             "Better Stack",
             "Branch",
             "Buganizer",
             "Build with Google",
+            "child-src 'none'",
             "CitC Clone",
             "Clerk",
             "ClickUp",
@@ -880,21 +1027,32 @@
             "cobrief",
             "Command Shift A",
             "Commit",
+            "confirming a value after setting it (confirm)",
+            "Content-Type Content-Length Content-Encoding Host User-Agent Trailer Date Accept-Encoding Trailer- Connect-Content-Encoding Connect-Accept-Encoding Connect-Timeout-Ms Connect-Protocol-Version Grpc-Encoding Grpc-Accept-Encoding Grpc-Timeout Grpc-Status Grpc-Message Grpc-Status-Details-Bin",
+            "Cookies",
             "CoreWeave Forge Agent Lens",
+            "CourtListener",
             "Critique",
+            "cubic-bezier(0.4, 0, 0.2, 1)",
             "cubic-bezier(0.23, 1, 0.32, 1)",
             "Dansk",
+            "[data-step-list] > :not([data-step-rows]):not(:has([data-step-rows])):not([role=\"separator\"]), [data-step-rows] > :not([role=\"separator\"])",
             "Descrybe Legal Engine",
             "Desktop",
             "Deutsch",
+            "discarded by the LS",
+            "Disposed",
+            "drop-shadow(0 1px 1.5px rgba(10,12,20,.3)) drop-shadow(0 3px 8px rgba(10,12,20,.12))",
             "Either cascadeId or draftCascadeId must be provided",
             "Electron",
             "Electron (Android Desktop)",
             "Electron (Desktop)",
+            "Electron (Gemini App, Browser Enabled)",
             "Electron (Gemini App)",
             "ELMO Composite",
             "Enter",
             "Escape",
+            "exec \"$lsh\" -l 2>/dev/null <<'AGY_EOF'",
             "Failed to post voice frame",
             "Failed to post voice open request",
             "Fig share",
@@ -914,56 +1072,115 @@
             "Google Chrome",
             "Google Drive",
             "Google Workspace",
+            "Google/Chrome Beta",
+            "Google/Chrome Canary",
+            "Google/Chrome SxS",
             "Google3",
             "Google3 Configuration",
+            "hand back",
             "Host error while listing voice chats",
+            "importChromeCookiesForSite returned error",
             "incident.io",
+            "invalid disposition",
             "Italiano",
             "Jetski",
             "JJ worktree",
+            "key presses",
             "Kling AI",
+            "Lawve",
+            "Lax",
             "Legal Data Hunter",
+            "LegalQuants",
             "Levels.fyi",
+            "Library/Application Support",
             "Linux",
+            "listRemotePlugins is not available.",
+            "Local State",
             "MacOS",
+            "Malformed app consent payload from host",
+            "Malformed JSON",
+            "malformed parked_op request",
             "Malformed voice chats response",
             "Malformed voice message payload",
             "Malformed VoiceChat entry in chats response",
+            "max(12px, calc(env(safe-area-inset-top, 0px) + 12px))",
             "MCP",
             "menu bar",
             "Meshy",
             "mumo",
             "n8n",
             "Nederlands",
+            "NEEDS_CONFIRMATION: this action needs the user's confirmation; it was not performed.",
+            "Network",
             "New",
+            "new stream",
+            "no aliases",
             "Norsk",
+            "Not a JSON object",
             "OAuth poll cancelled",
+            "opacity 220ms ease",
             "Orca Security",
             "Orchestrator",
             "Passim AI",
+            "pointer input (click, move, drag, scroll)",
+            "PolicyMate",
             "Polski",
+            "PRAGMA table_info(cookies)",
+            "Preferences",
             "Pro",
             "Project + Worktree",
             "Project 4K",
             "Prompt",
             "Push",
+            "Recording of the user dictating the message above, whose text is a speech-to-text transcript that can mishear words. Where the two differ, trust the recording. Also listen for any sounds besides speech.",
+            "ref collision",
+            "remote viewing",
+            "RemoteBrowserVideoHostClient is disposed",
+            "SaveRemoteUserCredential returned no credential metadata.",
             "Scandit SDK",
+            "SCREEN_CHANGED: what the user approved changed on screen",
+            "script mode",
             "Scriptivox",
+            "scroll with windowPoints requires x and y",
+            "scrolling an element (ax_scroll)",
+            "SELECT value FROM meta WHERE key = 'version'",
+            "selecting an element (ax_select)",
+            "sensitive-action confirmation",
+            "SetWorkspaceTrust response did not include status",
             "Shift",
+            "Short frame",
+            "Short frame header",
             "Sidecar",
+            "Singleton",
             "sonarqube",
             "Spacefast",
+            "~/.ssh/config (default)",
             "Stage",
             "stop handled; the LS ends the turn",
+            "stream closed",
+            "stream error",
+            "stream lost",
             "Suomi",
             "Svenska",
             "Swarm",
+            "takeover or stop",
             "Tavily",
             "TestMu AI",
+            "the policy file is not valid JSON",
+            "the user set its app to Never allow",
             "tieng viet",
+            "too many ops",
+            "translateY(0.85px) scale(0.88)",
+            "translateY(0px) scale(1)",
             "Transport disposed",
+            "Trellis Law",
             "Turbo",
+            "unknown base",
+            "Unknown input kind",
+            "unknown op 'window_bg_pointer'",
             "upgrade your subscription",
+            "user Stop after takeover",
+            "user takeover",
             "Voice transport disposed",
             "VS Code",
             "Web (desktop)",
@@ -1063,7 +1280,9 @@
             "Move ${0} ${1}",
             "Preview ${0}",
             "Replace ${0}",
-            "${0} tab, ${1}"
+            "${0} tab, ${1}",
+            "${0} Data",
+            "No ${0} ${1}"
         ],
         "ignoredMultiChild": [
             "{x} See {x}.",
