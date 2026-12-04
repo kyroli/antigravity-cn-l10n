@@ -257,6 +257,7 @@ function classifyStringSite(frame, prevToken, nextCh) {
     if (frame.type === 'brace' && frame.curKey && /^[:?]$|^(&&|\|\||\?\?)$/.test(prevToken) && /^[,}:]$/.test(nextCh)) {
         if (frame.isCeProps && UI_PROP_KEYS.has(frame.curKey)) return { kind: 'ce-prop', key: frame.curKey, targetCe: null };
         if (!frame.isCeProps && OBJ_UI_PROP_KEYS.has(frame.curKey)) return { kind: 'obj-prop', key: frame.curKey, targetCe: null };
+        if (!frame.isCeProps && frame.curKey === 'open') return { kind: 'review-state-prop', key: frame.curKey, targetCe: null };
     }
     return null;
 }
@@ -291,7 +292,7 @@ function scanUiSites(source, reactIdent) {
     };
     const pushLiteralSite = (frame, siteClass, start, end, val) => {
         const site = { start, end, val, kind: siteClass.kind, key: siteClass.key };
-        if (siteClass.kind === 'obj-prop') {
+        if (siteClass.kind === 'obj-prop' || siteClass.kind === 'review-state-prop') {
             frame.pendingObjProps.push(site);
             return;
         }
@@ -496,8 +497,15 @@ function scanUiSites(source, reactIdent) {
                 stack.pop();
                 if (!frame.isCeProps && (frame.pendingObjProps.length > 0 || frame.pendingObjTpls.length > 0)) {
                     const isSchema = Array.from(SCHEMA_SIBLING_KEYS).some(key => frame.siblingKeys.has(key));
+                    const isReviewStateMap = frame.siblingKeys.has('draft')
+                        && frame.siblingKeys.has('merged')
+                        && frame.siblingKeys.has('closed');
                     for (const site of frame.pendingObjProps) {
-                        if (!(isSchema && site.key === 'title')) objPropCandidates.push(site);
+                        if (site.kind === 'review-state-prop') {
+                            if (isReviewStateMap) objPropCandidates.push(site);
+                        } else if (!(isSchema && site.key === 'title')) {
+                            objPropCandidates.push(site);
+                        }
                     }
                     for (const templateSite of frame.pendingObjTpls) {
                         if (!(isSchema && templateSite.key === 'title')) objTplCandidates.push(templateSite);
@@ -543,7 +551,7 @@ function scanUiSites(source, reactIdent) {
     }
 
     for (const site of objPropCandidates) {
-        if (!comparedLiterals.has(site.val)) sites.push(site);
+        if (site.kind === 'review-state-prop' || !comparedLiterals.has(site.val)) sites.push(site);
     }
     for (const templateSite of objTplCandidates) templateSites.push(templateSite);
     sites.sort((a, b) => a.start - b.start);
@@ -780,7 +788,17 @@ function rewriteBundleSource(source, translator, config = {}) {
                 const trimmed = site.val.trim();
                 if (lowerExclude.has(trimmed.toLowerCase()) || (!OBJ_STRICT_KEYS.has(site.key) && /^[a-z0-9_-]+$/.test(trimmed))) continue;
             }
-            const translated = translator.translateString(site.val);
+            const trimmedVal = site.val.trim();
+            let translated = null;
+            if (site.kind === 'ce-child' && trimmedVal === 'View') {
+                translated = '查看';
+            } else if (site.kind === 'ce-prop' && site.key === 'aria-label' && trimmedVal === 'Header') {
+                translated = '标题栏';
+            } else if (site.kind === 'review-state-prop' && trimmedVal === 'Open') {
+                translated = '开放';
+            } else {
+                translated = translator.translateString(site.val);
+            }
             if (translated && translated !== site.val) {
                 replacementText = site.val.match(/^\s*/)[0] + translated + site.val.match(/\s*$/)[0];
             }

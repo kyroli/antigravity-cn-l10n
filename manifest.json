@@ -3,7 +3,7 @@
   "repo": "kyroli/antigravity-cn-l10n",
   "branch": "main",
   "targetVersion": "2.38.0",
-  "revision": "546cf6d90949",
+  "revision": "04e37d7e0454",
   "files": {
     "Antigravity-L10n.bat": {
       "sha256": "d02b19f7a3397c229f50835adb3420b490a5c9f074b7da0d5fb7168c3d99e8c9",
@@ -14,28 +14,28 @@
       "size": 745
     },
     "dicts/agents.json": {
-      "sha256": "16806c81b00169bb8106a2e9dd905621b41b4b2633972d98fc860ed3744d8d00",
-      "size": 52397
+      "sha256": "83d23dfe9a5597109985ad70270ee75aacb9f7fc08df13c5025cbefe30a0e1fc",
+      "size": 52428
     },
     "dicts/common.json": {
-      "sha256": "961df4a84e063967f435c8e09e32d41a11816179201419c36cbc6c55d28f9fa9",
-      "size": 327222
+      "sha256": "1063a56917445c4faab06d1233b71b79946f9864023d8f267241269544460ed3",
+      "size": 326906
     },
     "dicts/config.json": {
-      "sha256": "fba30c5810bc81ed78ddde364cd9fc35bccf3012cbdd404ec01401481d8fdc89",
-      "size": 45220
+      "sha256": "ecba9576d14a6072480db76f26f54c9174d39fd082685b61cfb2321dba87dc28",
+      "size": 46640
     },
     "dicts/fragments.json": {
-      "sha256": "bb089f5a00e8cf44a1b238b6de08a5eda5fe0087e086a7d3e4ebe9ad2ad16886",
-      "size": 16009
+      "sha256": "8cd86a81b10139c4a5de57631b3645911335fea2416e9c189f0cb6cfac5445b1",
+      "size": 15694
     },
     "dicts/menus.json": {
-      "sha256": "bc5b39e4bc3e8653fe6e0cab7b9e927e04809deb20c3f05cd346650b79db5699",
-      "size": 20768
+      "sha256": "da6c4e2e7d07cf3e755cc8b131c6ea7d366689d38daff3007468da0f843ccc3d",
+      "size": 20808
     },
     "dicts/rules.json": {
-      "sha256": "fe225df1fe8c10ef3e8672b2294a500ae7176c78687fc803322b45550de81634",
-      "size": 138664
+      "sha256": "fd1df6714590d797ac3008ae6fd540dbdf82490900ae4a9c6318cf9ca95ea528",
+      "size": 138577
     },
     "package.json": {
       "sha256": "062e371590ff7a7581a0900368e5f910ce4634d4a95ac694fc3f836f0167f85b",
@@ -62,8 +62,8 @@
       "size": 8671
     },
     "src/runtime/bundleRewriter.js": {
-      "sha256": "00e6774f9a7c5576d18f73797436795b3cff88f410e7e1fd95f0e267a4451244",
-      "size": 41490
+      "sha256": "094af7c2978acef10f0c42bbb8eeca8ee6d4a0d9bbd6da495aee42091d89a0b9",
+      "size": 42598
     },
     "src/runtime/dom.js": {
       "sha256": "8504c047278f4f934877901d3bbd5da777575d8bb6846c1b7f81f4e7d9bd175c",

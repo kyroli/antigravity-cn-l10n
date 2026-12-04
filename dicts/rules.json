@@ -46,14 +46,14 @@
     },
     {
         "pattern": "^Yes, and always allow '(.+)' in this project$",
-        "replacement": "是，且在此项目中始终允许运行 '$1'",
+        "replacement": "是，且在此项目中始终允许 '$1'",
         "rawGroups": [
             1
         ]
     },
     {
         "pattern": "^Yes, and always allow '(.+)'$",
-        "replacement": "是，且始终允许运行 '$1'",
+        "replacement": "是，且始终允许 '$1'",
         "rawGroups": [
             1
         ]
@@ -84,17 +84,17 @@
     },
     {
         "pattern": "^(\\d+)s$",
-        "replacement": "$1 秒前",
+        "replacement": "$1 秒",
         "caseSensitive": true
     },
     {
         "pattern": "^(\\d+)m$",
-        "replacement": "$1 分钟前",
+        "replacement": "$1 分钟",
         "caseSensitive": true
     },
     {
         "pattern": "^(\\d+)h$",
-        "replacement": "$1 小时前",
+        "replacement": "$1 小时",
         "caseSensitive": true
     },
     {
@@ -177,7 +177,7 @@
     },
     {
         "pattern": "^(\\d+) archived conversations?\\.?$",
-        "replacement": "$1 个归档会话"
+        "replacement": "$1 个归档对话"
     },
     {
         "pattern": "^\\((\\d+) image attachments?\\)$",
@@ -221,15 +221,15 @@
     },
     {
         "pattern": "^If on a supported paid plan, you can use AI credits in the interim or upgrade to a higher tier\\.?$",
-        "replacement": "如果您使用的是受支持的付费计划，可在此期间使用 AI 额度或升级至更高等级。"
+        "replacement": "如果您使用的是受支持的付费订阅方案，可在此期间使用 AI 额度或升级至更高等级。"
     },
     {
         "pattern": "^If on a supported paid plan, you can use AI credits in the interim\\.?$",
-        "replacement": "如果您使用的是受支持的付费计划，可在此期间使用 AI 额度。"
+        "replacement": "如果您使用的是受支持的付费订阅方案，可在此期间使用 AI 额度。"
     },
     {
         "pattern": "^(\\d+) active conversations? and (\\d+) archived conversations?$",
-        "replacement": "$1 个活跃会话和 $2 个归档会话"
+        "replacement": "$1 个活跃对话和 $2 个归档对话"
     },
     {
         "pattern": "^(Post|Get|Put|Delete) \"(https?://.+?)\": (.+)$",
@@ -282,7 +282,7 @@
     },
     {
         "pattern": "^Mark (\\d+) conversations? as read$",
-        "replacement": "将 $1 个会话标记为已读"
+        "replacement": "将 $1 个对话标记为已读"
     },
     {
         "pattern": "^Setup may take over (\\d+) minutes?\\. Please keep this screen open during setup\\.$",
@@ -379,11 +379,11 @@
     },
     {
         "pattern": "^including (\\d+) active conversations?\\.?$",
-        "replacement": "包含 $1 个活跃会话"
+        "replacement": "包含 $1 个活跃对话"
     },
     {
         "pattern": "^(\\d+) active conversations?\\.?$",
-        "replacement": "$1 个活跃会话"
+        "replacement": "$1 个活跃对话"
     },
     {
         "pattern": "^Send feedback as\\s+(.+)$",
@@ -478,7 +478,7 @@
     },
     {
         "pattern": "^Yes, and always allow '(.+)' when not in a project$",
-        "replacement": "是，且在未处于项目中时始终允许运行 '$1'",
+        "replacement": "是，且在未处于项目中时始终允许 '$1'",
         "rawGroups": [
             1
         ]
@@ -557,11 +557,11 @@
     },
     {
         "pattern": "^Sort and filter conversations \\((\\d+) active\\)$",
-        "replacement": "排序与筛选会话（$1 个活跃）"
+        "replacement": "排序与筛选对话（$1 个活跃）"
     },
     {
         "pattern": "^Proceed with implementation plan and (\\d+) comments?$",
-        "replacement": "附带 $1 条批注继续执行实现计划"
+        "replacement": "附带 $1 条评论继续执行实现计划"
     },
     {
         "pattern": "^(\\d+) comments? in (.+)$",
@@ -666,7 +666,7 @@
     },
     {
         "pattern": "^Yes, allow downloads from (.+) in this conversation$",
-        "replacement": "是，在此会话中允许从 $1 下载",
+        "replacement": "是，在此对话中允许从 $1 下载",
         "rawGroups": [
             1
         ]
@@ -680,7 +680,7 @@
     },
     {
         "pattern": "^Yes, allow (.+) in this conversation$",
-        "replacement": "是，在此会话中允许 $1",
+        "replacement": "是，在此对话中允许 $1",
         "rawGroups": [
             1
         ]
@@ -694,7 +694,7 @@
     },
     {
         "pattern": "^Yes, and always allow '(.+)' in this conversation$",
-        "replacement": "是，且在此会话中始终允许运行 '$1'",
+        "replacement": "是，且在此对话中始终允许 '$1'",
         "rawGroups": [
             1
         ]
@@ -708,7 +708,7 @@
     },
     {
         "pattern": "^Yes, save rule for '(.+)' in this conversation$",
-        "replacement": "是，在此会话中保存针对 '$1' 的规则",
+        "replacement": "是，在此对话中保存针对 '$1' 的规则",
         "rawGroups": [
             1
         ]
@@ -877,15 +877,15 @@
     },
     {
         "pattern": "^Started voice chat · (.+)$",
-        "replacement": "已开始语音聊天 · $1"
+        "replacement": "已开始语音对话 · $1"
     },
     {
         "pattern": "^Stopped voice chat · (.+)$",
-        "replacement": "已结束语音聊天 · $1"
+        "replacement": "已结束语音对话 · $1"
     },
     {
         "pattern": "^Voice chat · (.+) · (.+)$",
-        "replacement": "语音聊天 · $1 · $2"
+        "replacement": "语音对话 · $1 · $2"
     },
     {
         "pattern": "^Deleted (\\d+) recordings? \\((.+?)\\)$",
@@ -932,14 +932,14 @@
     },
     {
         "pattern": "^Account this MCP server uses: (.+)$",
-        "replacement": "此 MCP 服务器使用的账号：$1",
+        "replacement": "此 MCP 服务器使用的账户：$1",
         "rawGroups": [
             1
         ]
     },
     {
         "pattern": "^Make (.+) the default (.+) account$",
-        "replacement": "将 $1 设为默认 $2 账号",
+        "replacement": "将 $1 设为默认 $2 账户",
         "rawGroups": [
             1,
             2
@@ -947,7 +947,7 @@
     },
     {
         "pattern": "^Secret for a new (.+) account$",
-        "replacement": "新 $1 账号的密钥",
+        "replacement": "新 $1 账户的密钥",
         "rawGroups": [
             1
         ]
@@ -984,11 +984,11 @@
     },
     {
         "pattern": "^Marked (\\d+) conversations? as read$",
-        "replacement": "已将 $1 个会话标记为已读"
+        "replacement": "已将 $1 个对话标记为已读"
     },
     {
         "pattern": "^You have (\\d+) conversations? in progress\\. Updating will cancel them and you'll need to manually restart them\\.$",
-        "replacement": "您有 $1 个正在进行的会话。更新将取消这些会话，之后您需要手动重新启动它们。"
+        "replacement": "您有 $1 个正在进行的对话。更新将取消这些对话，之后您需要手动重新启动它们。"
     },
     {
         "pattern": "^Zoom (\\d+)%, reset to fit$",
@@ -1017,7 +1017,7 @@
     },
     {
         "pattern": "^(\\d+[smhd])\\s+limit$",
-        "replacement": "$1配额上限",
+        "replacement": "$1限额",
         "caseSensitive": true
     },
     {
@@ -1879,7 +1879,7 @@
     },
     {
         "pattern": "^Continue only if you just chose to sign in with your organization in this window\\. (.+) will get access to your organization's Google Cloud account\\.$",
-        "replacement": "仅当您刚才选择在此窗口中使用所属组织账号登录时，才请继续操作。$1 将获权访问您所属组织的 Google Cloud 账号。",
+        "replacement": "仅当您刚才选择在此窗口中使用所属组织账户登录时，才请继续操作。$1 将获权访问您所属组织的 Google Cloud 账户。",
         "rawGroups": [
             1
         ]
@@ -1978,7 +1978,7 @@
     },
     {
         "pattern": "^The Antigravity server on (.+?) didn't give this window a sign-in token \\((.+)\\)\\.$",
-        "replacement": "$1 上的 Antigravity 服务器未向此窗口提供登录令牌（$2）。",
+        "replacement": "$1 上的 Antigravity 服务器未向此窗口提供登录 Token（$2）。",
         "rawGroups": [
             1
         ]
@@ -2149,7 +2149,7 @@
     },
     {
         "pattern": "^Continue only if you just chose to sign in from the (.+?) window\\. Your browser opens the sign-in page; once you sign in, (.+?) gets access to that account\\.\\nSign-in page: (.+)$",
-        "replacement": "仅当您刚才在 $1 窗口中选择了登录时，才请继续操作。您的浏览器将打开登录页面；登录完成后，$2 将获得该账号的访问权限。\n登录页面：$3",
+        "replacement": "仅当您刚才在 $1 窗口中选择了登录时，才请继续操作。您的浏览器将打开登录页面；登录完成后，$2 将获得该账户的访问权限。\n登录页面：$3",
         "rawGroups": [
             1,
             2,
@@ -2158,7 +2158,7 @@
     },
     {
         "pattern": "^Continue only if you just chose to sign in from the (.+?) window\\. Your browser opens the sign-in page; once you sign in, (.+?) gets access to that account\\.$",
-        "replacement": "仅当您刚才在 $1 窗口中选择了登录时，才请继续操作。您的浏览器将打开登录页面；登录完成后，$2 将获得该账号的访问权限。",
+        "replacement": "仅当您刚才在 $1 窗口中选择了登录时，才请继续操作。您的浏览器将打开登录页面；登录完成后，$2 将获得该账户的访问权限。",
         "rawGroups": [
             1,
             2
@@ -2593,14 +2593,14 @@
     },
     {
         "pattern": "^Stop (\\d+) items?\\?$",
-        "replacement": "要停止这 $1 个项目吗？",
+        "replacement": "要停止这 $1 项吗？",
         "rawGroups": [
             1
         ]
     },
     {
         "pattern": "^(\\d+) items? could not be stopped: (.+)$",
-        "replacement": "$1 个项目无法停止：$2",
+        "replacement": "$1 项无法停止：$2",
         "rawGroups": [
             1,
             2
@@ -2660,7 +2660,7 @@
     },
     {
         "pattern": "^(\\d+) items? in (.+?) exceeded the customization budget and (?:was|were) excluded from context\\.$",
-        "replacement": "$2 中的 $1 个项目超出了自定义配置预算，已从上下文中排除。",
+        "replacement": "$2 中的 $1 项超出了自定义配置预算，已从上下文中排除。",
         "rawGroups": [
             1
         ]
@@ -2984,14 +2984,14 @@
     },
     {
         "pattern": "^Your Plan: (.+)$",
-        "replacement": "您的套餐：$1",
+        "replacement": "您的订阅方案：$1",
         "rawGroups": [
             1
         ]
     },
     {
         "pattern": "^Side question \\(conversation ([^)]+)\\): (.+)$",
-        "replacement": "旁支问题（会话 $1）：$2",
+        "replacement": "旁支问题（对话 $1）：$2",
         "rawGroups": [
             1,
             2
@@ -2999,14 +2999,14 @@
     },
     {
         "pattern": "^Open conversation (.+)$",
-        "replacement": "打开会话 $1",
+        "replacement": "打开对话 $1",
         "rawGroups": [
             1
         ]
     },
     {
         "pattern": "^Moved conversation (.+)$",
-        "replacement": "已移动会话 $1",
+        "replacement": "已移动对话 $1",
         "rawGroups": [
             1
         ]
@@ -3059,7 +3059,7 @@
     },
     {
         "pattern": "^Telemetry is turned off for your account\\. This means (.+?) does not collect any of your prompts, content, or model responses, but will still collect general usage patterns \\(e\\.g\\., feature adoption, active user counts\\)\\.$",
-        "replacement": "您的账户已关闭遥测功能。这意味着 $1 不会收集您的任何提示词、内容或模型回复，但仍会收集常规使用模式（例如功能采用情况、活跃用户数）。",
+        "replacement": "您的账户已关闭遥测功能。这意味着 $1 不会收集您的任何 Prompt、内容或模型回复，但仍会收集常规使用模式（例如功能采用情况、活跃用户数）。",
         "rawGroups": [
             1
         ]
@@ -3101,7 +3101,7 @@
     },
     {
         "pattern": "^Resume the conversation to start its workspace again, then start the server on port (\\S+) and retry\\.$",
-        "replacement": "请恢复该会话以重新启动其工作区，然后在端口 $1 上启动服务器后重试。",
+        "replacement": "请恢复该对话以重新启动其工作区，然后在端口 $1 上启动服务器后重试。",
         "rawGroups": [
             1
         ]
@@ -3140,11 +3140,11 @@
     },
     {
         "pattern": "^Give each Best of N fork a full clone of your workspace, including its local commit history\\. Choosing a winner then gives your workspace that fork's state, so the commits it made are kept\\. Forks take longer to create than the default CitC clone\\.(.*)$",
-        "replacement": "为每个多路并行 (Best of N) 分叉提供工作区的完整克隆（包含本地提交历史）。选定胜出方案后，您的工作区将采用该分叉的状态，从而保留其创建的提交。创建分叉比默认的 CitC 克隆耗时更长。$1"
+        "replacement": "为每个 Best of N Fork 提供工作区的完整克隆（包含本地提交历史）。选定胜出项后，您的工作区将采用该 Fork 的状态，从而保留其创建的提交。创建 Fork 比默认的 CitC 克隆耗时更长。$1"
     },
     {
         "pattern": "^Give each Best of N fork its own clone of your Git repository instead of a copy-on-write overlay\\. Each fork is then a real repository, so commits it makes are kept when you choose it as the winner\\. Forks take longer to create, and the wait grows with the size of your repository\\.(.*)$",
-        "replacement": "为每个多路并行 (Best of N) 分叉创建 Git 仓库的独立克隆，而非写时复制叠加层。这样每个分叉都是真实的仓库，在您选定其为胜出方案时会保留其提交记录。创建分叉耗时较长，且等待时间随仓库规模增长。$1"
+        "replacement": "为每个 Best of N Fork 创建 Git 仓库的独立克隆，而非写时复制叠加层。这样每个 Fork 都是真实的仓库，在您选定其为胜出项时会保留其提交记录。创建 Fork 耗时较长，且等待时间随仓库规模增长。$1"
     },
     {
         "pattern": "^When toggled on, ([^.]+?) collects usage data to help Google enhance performance and features\\.$",
@@ -3263,7 +3263,7 @@
     },
     {
         "pattern": "^Build with ([^.]+?) Plugins$",
-        "replacement": "使用 $1 插件进行构建",
+        "replacement": "Build with $1 插件",
         "rawGroups": [
             1
         ]
@@ -3293,7 +3293,7 @@
     },
     {
         "pattern": "^(\\d+) accounts?$",
-        "replacement": "$1 个账号",
+        "replacement": "$1 个账户",
         "rawGroups": [
             1
         ]
@@ -3374,11 +3374,11 @@
     },
     {
         "pattern": "^Couldn't ([a-zA-Z]{2,20}) conversation$",
-        "replacement": "无法$1会话"
+        "replacement": "无法$1对话"
     },
     {
         "pattern": "^Failed to ([a-zA-Z]{2,20}) conversation$",
-        "replacement": "$1会话失败"
+        "replacement": "$1对话失败"
     },
     {
         "pattern": "^Failed to unarchive project: (.+)$",
@@ -3408,7 +3408,7 @@
     },
     {
         "pattern": "^Conversation (.+)$",
-        "replacement": "会话 $1",
+        "replacement": "对话 $1",
         "rawGroups": [
             1
         ]
@@ -3441,7 +3441,7 @@
     },
     {
         "pattern": "^View Diff for (.+)$",
-        "replacement": "查看 $1 的差异",
+        "replacement": "查看 $1 的 Diff",
         "rawGroups": [
             1
         ]
@@ -3884,11 +3884,11 @@
     },
     {
         "pattern": "^Opens the New Conversation screen for this ([^.!?\\n]{1,30})$",
-        "replacement": "打开此$1的新建会话界面"
+        "replacement": "打开此$1的新建对话界面"
     },
     {
         "pattern": "^You have (\\d+) conversations? in progress\\. Updating will interrupt them, and they will automatically resume once the update completes\\.$",
-        "replacement": "您有 $1 个正在进行的会话。更新将暂时中断这些会话，并在更新完成后自动恢复。",
+        "replacement": "您有 $1 个正在进行的对话。更新将暂时中断这些对话，并在更新完成后自动恢复。",
         "rawGroups": [
             1
         ]
@@ -4656,7 +4656,7 @@
     },
     {
         "pattern": "^Relaunch (.+?) for (.+)$",
-        "replacement": "重新启动 $1 以启用 $2",
+        "replacement": "重新启动 $1 以启用$2",
         "rawGroups": [
             1
         ]

@@ -333,7 +333,7 @@
             ]
         },
         {
-            "containerPattern": "^(?:Current parameter:|当前参数：).+?(?:\\(still loading(?:\\.\\.\\.|…)\\)\\.?|（仍在加载...）。?)$",
+            "containerPattern": "^(?:Current parameter:|当前参数：).+?(?:environments(?:\\s*\\(still loading(?:\\.\\.\\.|…)\\))?\\.?|及其环境的文件夹(?:（仍在加载...）)?。?)$",
             "nodeReplacements": [
                 {
                     "match": "^Current parameter:\\s*$",
@@ -466,7 +466,7 @@
             ]
         },
         {
-            "containerPattern": "^(?:Project\\s+.+?\\s+already exists for this\\s+(?:combination of folders|folder)+\\. Would you like to continue using it or make a new one\\?|项目\\s+.+?\\s+已存在于此(?:文件夹组合|文件夹)中。您想继续使用它还是新建一个？)$",
+            "containerPattern": "^(?:Project\\s+.+?\\s+already exists for this\\s+(?:combination of folders|folder)+\\. Would you like to continue using it or make a new one\\?|项目\\s+.+?\\s+已关联此(?:文件夹组合|文件夹)。您想继续使用它还是新建一个？)$",
             "nodeReplacements": [
                 {
                     "match": "^Project\\s+$",
@@ -474,7 +474,7 @@
                 },
                 {
                     "match": "^\\s+already exists for this\\s+$",
-                    "replace": " 已存在于此"
+                    "replace": " 已关联此"
                 },
                 {
                     "match": "^combination of folders$",
@@ -486,7 +486,7 @@
                 },
                 {
                     "match": "^\\. Would you like to continue using it or make a new one\\?$",
-                    "replace": " 中。您想继续使用它还是新建一个？"
+                    "replace": "。您想继续使用它还是新建一个？"
                 }
             ]
         },
@@ -581,11 +581,11 @@
             ]
         },
         {
-            "containerPattern": "^(?:Previous chats live under a deprecated Google3 Project\\s+\\(.+?\\)\\.\\s+New chats will be grouped by workspace\\.|历史聊天记录归属于已废弃的 Google3 项目（.+?）。新对话将按工作区进行分组归类。)$",
+            "containerPattern": "^(?:Previous chats live under a deprecated Google3 Project\\s+\\(.+?\\)\\.\\s+New chats will be grouped by workspace\\.|历史对话归属于已废弃的 Google3 项目（.+?）。新对话将按工作区进行分组归类。)$",
             "nodeReplacements": [
                 {
                     "match": "^Previous chats live under a deprecated Google3 Project$",
-                    "replace": "历史聊天记录归属于已废弃的 Google3 项目"
+                    "replace": "历史对话归属于已废弃的 Google3 项目"
                 },
                 {
                     "match": "^\\s+\\($",
@@ -648,15 +648,15 @@
             ]
         },
         {
-            "containerPattern": "^(?:This will restore your .+? back to 100% using your (?:soonest-expiring banked reset|banked reset)+ \\(.+?\\)\\. You will have .+? remaining afterwards\\.|这将使用您.+?将 .+? 恢复至 100% \\(.+?\\)。之后您还将剩余 .+?。)$",
+            "containerPattern": "^(?:This will restore your .+? back to 100% using your (?:soonest-expiring banked reset|banked reset)+ \\(.+?\\)\\. You will have .+? remaining afterwards\\.|这将使您的\\s*.+?\\s*恢复至 100%，将使用您的\\s*(?:最快过期的备存重置|备存重置)\\s*\\(.+?\\)。之后您还将剩余\\s*.+?\\s*。)$",
             "nodeReplacements": [
                 {
                     "match": "^This will restore your$",
-                    "replace": "这将使用您"
+                    "replace": "这将使您的"
                 },
                 {
                     "match": "^back to 100% using your$",
-                    "replace": "恢复至 100%（采用"
+                    "replace": "恢复至 100%，将使用您的"
                 },
                 {
                     "match": "^soonest-expiring banked reset$",
@@ -715,7 +715,7 @@
             ]
         },
         {
-            "containerPattern": "^(?:(?:Allow .+\\?)?(?:A sensitive action is waiting\\.)? Open .+ to approve or take over\\.|(?:是否允许 .+？)?(?:有一项敏感操作正在等待处理。)?请在.+中打开以批准或接管。)$",
+            "containerPattern": "^(?:(?:Allow .+\\?)?\\s*(?:A sensitive action is waiting\\.)?\\s*Open .+ to approve or take over\\.|(?:是否允许\\s*.+?？)?\\s*(?:有一项敏感操作正在等待处理。)?\\s*打开 .+ 以批准或接管。)$",
             "nodeReplacements": [
                 {
                     "match": "^A sensitive action is waiting\\.$",
@@ -723,7 +723,7 @@
                 },
                 {
                     "match": "^Open $",
-                    "replace": "请在 "
+                    "replace": "打开 "
                 },
                 {
                     "match": "^the app$",
@@ -731,7 +731,7 @@
                 },
                 {
                     "match": "^ to approve or take over\\.$",
-                    "replace": " 中打开以批准或接管。"
+                    "replace": " 以批准或接管。"
                 }
             ]
         },
@@ -758,6 +758,23 @@
                 {
                     "match": "^in the same conversation$",
                     "replace": "在同一对话中"
+                }
+            ]
+        },
+        {
+            "containerPattern": "^(?:Plugins are packaged collections of skills and MCPs to help the Agent\\s+(?:in\\s+.+?\\s+)?work with Google developer products\\. You can always change your choices in Settings\\.|插件是技能和 MCP 的打包集合，可帮助 Agent\\s*(?:（在\\s*.+?\\s*中）\\s*)?配合 Google 开发者产品使用。您可以随时在设置中更改您的选择。)$",
+            "nodeReplacements": [
+                {
+                    "match": "^Plugins are packaged collections of skills and MCPs to help the Agent$",
+                    "replace": "插件是技能和 MCP 的打包集合，可帮助 Agent"
+                },
+                {
+                    "match": "^(\\s*)in\\s+(.+?)\\s*$",
+                    "replace": "$1（在 $2 中）"
+                },
+                {
+                    "match": "^work with Google developer products\\. You can always change your choices in Settings\\.$",
+                    "replace": "配合 Google 开发者产品使用。您可以随时在设置中更改您的选择。"
                 }
             ]
         }
@@ -1189,7 +1206,12 @@
             "WIF Config",
             "Windows",
             "Workspace + Worktree",
-            "Worktree"
+            "Worktree",
+            "User Data",
+            "microphone capture ended",
+            "Native PDF viewer not supported",
+            "Diff",
+            "Android CLI"
         ],
         "cloudTexts": [
             "Ask anything, @ to mention, / for actions",
@@ -1286,7 +1308,8 @@
         ],
         "ignoredMultiChild": [
             "{x} See {x}.",
-            "WSL: {x}"
+            "WSL: {x}",
+            "with {x}"
         ]
     }
 }

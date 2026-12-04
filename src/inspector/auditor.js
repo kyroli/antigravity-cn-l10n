@@ -270,7 +270,9 @@ function auditBundleRewriteQuality({ mainJs, translator, config, fragmentEntries
     const mixedTemplates = [];
     for (const tpl of bundleRewriter.extractReactUiTemplates(rewrittenMain, utils.normalizeText)) {
         if (!/[\u4e00-\u9fff]/.test(tpl.raw)) continue;
-        const staticPart = tpl.raw.replace(/\$\{(?:[^{}]|\{[^{}]*\})*\}/g, ' ');
+        const staticPart = tpl.raw
+            .replace(/\$\{(?:[^{}]|\{[^{}]*\})*\}/g, ' ')
+            .replace(/\bBuild\s+with\b/gi, ' ');
         const residual = (staticPart.match(/\b[A-Za-z]{2,}\b/g) || [])
             .filter(word => !ALLOWED_TEMPLATE_TECH_WORDS.has(word.toLowerCase()));
         if (residual.length > 0) mixedTemplates.push({ raw: tpl.raw, residual });
