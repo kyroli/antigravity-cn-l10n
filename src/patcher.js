@@ -5,13 +5,10 @@ const utils = require('./utils');
 const { normalizeText, createTranslator } = require('./runtime/translator');
 const { installDomTranslator } = require('./runtime/dom');
 const { buildFrameScript } = require('./runtime/main');
-const { resolveFragmentPatterns } = require('./fragmentCompiler');
+const templateCompiler = require('./templateCompiler');
 const { SIGNATURE_START, SIGNATURE_END, cleanInjectedPatches } = utils;
 
 const RUNTIME_L10N_FILES = ['translator.js', 'dom.js', 'bundleRewriter.js', 'bundleProxy.js', 'main.js'];
-const SLOT_PREFIX = 'AGSLOT';
-const NUMERIC_PROBE_BASE = 99100;
-const NUMERIC_PROBE_GUARD = '9910';
 const escapeTemplateBody = str => String(str).replace(/[`\\]|\$\{/g, match => '\\' + match);
 
 function insertAfterPrologue(source, injectedCode) {
@@ -22,29 +19,23 @@ function insertAfterPrologue(source, injectedCode) {
     return prefix + (prefix.endsWith('\n') ? '' : '\n') + injectedCode + '\n' + source.slice(prefix.length);
 }
 
-function mergeArrayField(baseArr, extraArr, byJson = false) {
-    const combined = [...(Array.isArray(baseArr) ? baseArr : []), ...(Array.isArray(extraArr) ? extraArr : [])];
-    if (!byJson) return Array.from(new Set(combined));
-    const seen = new Set();
-    return combined.filter(item => {
-        const key = JSON.stringify(item);
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-    });
+function mergeArrayField(baseArr, extraArr) {
+    return Array.from(new Set([...(Array.isArray(baseArr) ? baseArr : []), ...(Array.isArray(extraArr) ? extraArr : [])]));
 }
 
-function buildScopedConfigs(config, fragmentsObj) {
-    const { frame: frameCfg = {}, audit: _auditCfg, ...rawHubConfig } = config || {};
-    const resolvedHubPatterns = resolveFragmentPatterns(rawHubConfig, fragmentsObj);
+function buildScopedConfigs(config, fragmentsObj, staticTemplateIndex) {
+    const { frame: frameCfg = {}, ...rawHubConfig } = config || {};
+    const resolvedHubPatterns = templateCompiler.resolveFragmentPatterns(rawHubConfig, fragmentsObj);
     const hubConfig = Object.assign({}, rawHubConfig, {
-        fragmentPatterns: resolvedHubPatterns
+        fragmentPatterns: resolvedHubPatterns,
+        staticTemplateIndex: staticTemplateIndex || Object.create(null)
     });
-    const frameConfig = Object.assign({}, hubConfig, {
+    const { staticTemplateIndex: _sti, contextOverrides: _co, fragmentPatterns: _fp, ...frameBase } = hubConfig;
+    const frameConfig = Object.assign({}, frameBase, {
         blockedClasses: mergeArrayField(hubConfig.blockedClasses, frameCfg.blockedClasses),
         blockedTestIds: mergeArrayField(hubConfig.blockedTestIds, frameCfg.blockedTestIds),
         bypassClasses: mergeArrayField(hubConfig.bypassClasses, frameCfg.bypassClasses),
-        fragmentPatterns: mergeArrayField(resolvedHubPatterns, frameCfg.fragmentPatterns, true)
+        fragmentPatterns: Array.isArray(frameCfg.fragmentPatterns) ? [...frameCfg.fragmentPatterns] : []
     });
     return {
         hubConfig,
@@ -74,7 +65,7 @@ function buildRendererPayload() {
         if (!rawBoot) return;
         const boot = typeof rawBoot === 'string' ? JSON.parse(rawBoot) : rawBoot;
         if (!boot || !boot.allDict) return;
-        const { frame: _frame, ...cleanCfg } = boot.hubConfig || {};
+        const cleanCfg = boot.hubConfig || {};
         ${normalizeText.toString()}
         ${createTranslator.toString()}
         ${installDomTranslator.toString()}
@@ -142,7 +133,15 @@ const STATIC_TEMPLATES = {
         '`Verification code for ${who}`',
         '`Password for ${who}`',
         '`PIN for ${who}`',
-        '`Sign in to ${who}`',
+        {
+            target: '`Sign in to ${who}`',
+            replace: translator => {
+                const sample = translator.translateString('Sign in to __HOST__');
+                return sample && sample.includes('__HOST__')
+                    ? '`' + escapeTemplateBody(sample).replace('__HOST__', '${who}') + '`'
+                    : null;
+            }
+        },
         {
             target: '`${asked[0]} for ${hostPromptsMarked ? asked[1] : label}`',
             replace: translator => {
@@ -163,31 +162,37 @@ const STATIC_TEMPLATES = {
     ]
 };
 
-function translateStaticTarget(target, translator) {
+function translateStaticTarget(target, translator, staticTemplateIndex) {
     const withSlot = (str, open, close, literalJson) => {
         if (literalJson) {
             const translated = translator.translateString(str);
             return translated ? JSON.stringify(translated) : null;
         }
         const slotRe = /\$\{[^}]+\}|<[a-z0-9]+\b[^>]*><\/[a-z0-9]+>/gi;
-        const slots = str.match(slotRe) || [];
-        const tryTranslate = makeToken => {
-            const tokens = [];
-            const key = str.replace(slotRe, () => {
-                const token = makeToken(tokens.length);
-                tokens.push(token);
-                return token;
-            });
-            const translated = translator.translateString(key);
-            return translated && tokens.every(token => translated.includes(token)) ? { translated, tokens } : null;
-        };
-        const hit = tryTranslate(idx => `${SLOT_PREFIX}${idx}`)
-            || (slots.length > 0 && !str.includes(NUMERIC_PROBE_GUARD) ? tryTranslate(idx => String(NUMERIC_PROBE_BASE + idx)) : null);
-        if (!hit) return null;
-        let body = escapeTemplateBody(hit.translated);
-        hit.tokens.forEach((token, idx) => {
-            body = body.split(token).join(slots[idx]);
-        });
+        const quasis = [];
+        const slots = [];
+        let lastIdx = 0;
+        for (const match of str.matchAll(slotRe)) {
+            quasis.push(str.slice(lastIdx, match.index));
+            slots.push(match[0]);
+            lastIdx = match.index + match[0].length;
+        }
+        quasis.push(str.slice(lastIdx));
+        if (slots.length === 0) {
+            const translated = translator.translateString(str);
+            return translated ? open + escapeTemplateBody(translated) + close : null;
+        }
+        const lookupKey = templateCompiler.buildTemplateLookupKey(quasis, translator.norm);
+        const plan = staticTemplateIndex && lookupKey && Object.prototype.hasOwnProperty.call(staticTemplateIndex, lookupKey)
+            ? staticTemplateIndex[lookupKey]
+            : null;
+        if (!plan || !Array.isArray(plan.s) || !Array.isArray(plan.o)) return null;
+        if (plan.o.some(idx => idx < 0 || idx >= slots.length)) return null;
+        let body = '';
+        for (let i = 0; i < plan.o.length; i++) {
+            body += escapeTemplateBody(plan.s[i]) + slots[plan.o[i]];
+        }
+        body += escapeTemplateBody(plan.s[plan.o.length] || '');
         return open + body + close;
     };
     const quote = target[0];
@@ -201,22 +206,23 @@ function translateStaticTarget(target, translator) {
     return htmlMatch ? withSlot(htmlMatch[2], htmlMatch[1], htmlMatch[3]) : null;
 }
 
-function resolveStaticTarget(entry, translator) {
+function resolveStaticTarget(entry, translator, staticTemplateIndex) {
     const isObj = entry && typeof entry === 'object';
     const target = isObj ? entry.target : entry;
-    const replacement = isObj ? entry.replace(translator, target) : translateStaticTarget(target, translator);
+    const replacement = isObj ? entry.replace(translator, target) : translateStaticTarget(target, translator, staticTemplateIndex);
     return { target, replacement };
 }
 
 function patchStaticTemplates(asarReader, patchMap, dict, rules, hubConfig) {
     const translator = createTranslator(dict, rules, pickTranslatorConfig(hubConfig));
+    const staticTemplateIndex = hubConfig && hubConfig.staticTemplateIndex;
     for (const [file, targets] of Object.entries(STATIC_TEMPLATES)) {
         const raw = asarReader.readFile(file);
         if (!raw || raw.includes(SIGNATURE_START)) continue;
         let next = utils.foldAdjacentJsStrings(raw);
         let changed = false;
         for (const entry of targets) {
-            const { target, replacement } = resolveStaticTarget(entry, translator);
+            const { target, replacement } = resolveStaticTarget(entry, translator, staticTemplateIndex);
             if (replacement && replacement !== target && next.includes(target)) {
                 next = next.split(target).join(replacement);
                 changed = true;
@@ -228,6 +234,7 @@ function patchStaticTemplates(asarReader, patchMap, dict, rules, hubConfig) {
 
 function auditStaticTemplates(asarReader, dict, rules, hubConfig) {
     const translator = createTranslator(dict, rules, pickTranslatorConfig(hubConfig));
+    const staticTemplateIndex = hubConfig && hubConfig.staticTemplateIndex;
     const issues = [];
     for (const [file, targets] of Object.entries(STATIC_TEMPLATES)) {
         const raw = cleanInjectedPatches(asarReader.readFile(file));
@@ -237,7 +244,7 @@ function auditStaticTemplates(asarReader, dict, rules, hubConfig) {
         }
         const folded = utils.foldAdjacentJsStrings(raw);
         for (const entry of targets) {
-            const { target, replacement } = resolveStaticTarget(entry, translator);
+            const { target, replacement } = resolveStaticTarget(entry, translator, staticTemplateIndex);
             if (!replacement || replacement === target) {
                 issues.push(`${file}: 靶点缺少有效译文 -> ${target}`);
             } else if (!folded.includes(target)) {
@@ -283,20 +290,23 @@ function verifyPatchOutputs(patchMap, extraScripts = []) {
 function generatePatchMap(asarReader) {
     const allDict = utils.loadDictionary();
     const byFile = utils.loadDictionariesByFile();
-    const rules = utils.loadRules();
+    const rawRules = utils.loadRules();
+    const templates = utils.loadTemplates();
     const config = utils.loadConfig();
     const fragments = utils.loadFragments();
 
+    const { templateEntries, mergedRules } = templateCompiler.compileAndMergeRules(templates, rawRules);
+    const staticTemplateIndex = templateCompiler.buildStaticTemplateIndex(templateEntries);
     const menusDict = byFile['menus.json'] || {};
     const agentsDict = byFile['agents.json'] || {};
-    const { hubConfig, frameConfig, frameExtraDict, frameExtraRules } = buildScopedConfigs(config, fragments);
+    const { hubConfig, frameConfig, frameExtraDict, frameExtraRules } = buildScopedConfigs(config, fragments, staticTemplateIndex);
 
     const l10nData = {
         dictsHash: utils.getDictsHash(),
         allDict,
         menusDict,
         agentsDict,
-        rules,
+        rules: mergedRules,
         hubConfig,
         frameConfig,
         frameExtraDict,
@@ -316,13 +326,14 @@ function generatePatchMap(asarReader) {
     const rawPreload = cleanInjectedPatches(asarReader.readFile('dist/preload.js'));
     if (rawPreload) patchMap['dist/preload.js'] = `${rawPreload}${rawPreload.endsWith('\n') ? '' : '\n'}${buildRendererPayload()}`;
 
-    patchStaticTemplates(asarReader, patchMap, allDict, rules, hubConfig);
+    patchStaticTemplates(asarReader, patchMap, allDict, mergedRules, hubConfig);
     verifyPatchOutputs(patchMap, [['framePayload.js', buildFrameScript(l10nData)]]);
     return patchMap;
 }
 
 module.exports = {
     STATIC_TEMPLATES,
+    buildScopedConfigs,
     auditStaticTemplates,
     generatePatchMap
 };

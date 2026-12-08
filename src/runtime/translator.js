@@ -16,52 +16,75 @@ function createTranslator(rawDict, rawRules, config) {
     const lowerExclude = new Set((cfg.lowerWordsExclude || []).map(w => w.toLowerCase()));
     const enableLongPrefixLookup = cfg.enableLongPrefixLookup !== false;
 
+    let maxDictKeyLen = 0;
     for (const [k, v] of map.entries()) {
+        if (k.length > maxDictKeyLen) maxDictKeyLen = k.length;
         const lowerK = k.toLowerCase();
         if (!lowerExclude.has(lowerK)) {
             lowerMap.set(lowerK, v);
         }
     }
 
-    const rules = Array.isArray(rawRules)
-        ? rawRules.map((r, i) => ({
-            idx: i,
-            pattern: r.pattern,
-            regex: new RegExp(r.pattern, r.caseSensitive ? '' : 'i'),
-            replacement: r.replacement,
-            rawAll: r.rawGroups === true,
-            rawGroupSet: Array.isArray(r.rawGroups) ? new Set(r.rawGroups) : null,
-            safeGroupSet: Array.isArray(r.safeGroups) ? new Set(r.safeGroups) : null
-        }))
-        : [];
-    const wordBuckets = new Map();
-    const digitRules = [];
-    const wildRules = [];
-    const WORD_PREFIX_RE = /^\^([a-zA-Z]+)(?:\\b|\\s|[ :/,.\-!'?])/;
-    const DIGIT_PREFIX_RE = /^\^(?:\(\\d\+\)|\\d\+)/;
-    for (let i = 0; i < rules.length; i++) {
-        const rule = rules[i];
-        const wordMatch = typeof rule.pattern === 'string' ? rule.pattern.match(WORD_PREFIX_RE) : null;
-        if (wordMatch) {
-            const word = wordMatch[1].toLowerCase();
-            let bucket = wordBuckets.get(word);
-            if (!bucket) {
-                bucket = [];
-                wordBuckets.set(word, bucket);
+    let compiledRules;
+    if (rawRules && typeof rawRules === 'object' && !Array.isArray(rawRules) && rawRules._compiledRules) {
+        compiledRules = rawRules;
+    } else {
+        const rules = Array.isArray(rawRules)
+            ? rawRules.map((r, i) => ({
+                idx: i,
+                pattern: r.pattern,
+                regex: new RegExp(r.pattern, r.caseSensitive ? '' : 'i'),
+                replacement: r.replacement,
+                rawAll: r.rawGroups === true,
+                rawGroupSet: Array.isArray(r.rawGroups) ? new Set(r.rawGroups) : null,
+                safeGroupSet: Array.isArray(r.safeGroups) ? new Set(r.safeGroups) : null
+            }))
+            : [];
+        const wordBuckets = new Map();
+        const digitRules = [];
+        const wildRules = [];
+        let maxRulePatternLen = 0;
+        const WORD_PREFIX_RE = /^\^([a-zA-Z]+)(?:\\b|\\s|\\\.|[ :/,.\-!'?])/;
+        const DIGIT_PREFIX_RE = /^\^(?:\(\\d\+\)|\\d\+)/;
+        for (let i = 0; i < rules.length; i++) {
+            const rule = rules[i];
+            if (typeof rule.pattern === 'string' && rule.pattern.length > maxRulePatternLen) {
+                maxRulePatternLen = rule.pattern.length;
             }
-            bucket.push(rule);
-        } else if (typeof rule.pattern === 'string' && DIGIT_PREFIX_RE.test(rule.pattern)) {
-            digitRules.push(rule);
-        } else {
-            wildRules.push(rule);
+            const wordMatch = typeof rule.pattern === 'string' ? rule.pattern.match(WORD_PREFIX_RE) : null;
+            if (wordMatch) {
+                const word = wordMatch[1].toLowerCase();
+                let bucket = wordBuckets.get(word);
+                if (!bucket) {
+                    bucket = [];
+                    wordBuckets.set(word, bucket);
+                }
+                bucket.push(rule);
+            } else if (typeof rule.pattern === 'string' && DIGIT_PREFIX_RE.test(rule.pattern)) {
+                digitRules.push(rule);
+            } else {
+                wildRules.push(rule);
+            }
         }
+        const digitPrefilter = digitRules.length > 0
+            ? new RegExp(digitRules.map(r => '(?:' + r.regex.source + ')').join('|'), 'i')
+            : null;
+        const wildPrefilter = wildRules.length > 0
+            ? new RegExp(wildRules.map(r => '(?:' + r.regex.source + ')').join('|'), 'i')
+            : null;
+        compiledRules = {
+            _compiledRules: true,
+            rules,
+            wordBuckets,
+            digitRules,
+            wildRules,
+            digitPrefilter,
+            wildPrefilter,
+            maxRulePatternLen
+        };
     }
-    const digitPrefilter = digitRules.length > 0
-        ? new RegExp(digitRules.map(r => '(?:' + r.regex.source + ')').join('|'), 'i')
-        : null;
-    const wildPrefilter = wildRules.length > 0
-        ? new RegExp(wildRules.map(r => '(?:' + r.regex.source + ')').join('|'), 'i')
-        : null;
+    const { rules, wordBuckets, digitRules, wildRules, digitPrefilter, wildPrefilter, maxRulePatternLen } = compiledRules;
+    const maxWildTextLen = Math.max(512, maxDictKeyLen + 256, maxRulePatternLen + 256);
 
     const protectedFileSet = new Set((cfg.protectedFiles || []).map(f => f.trim()));
     let longBuckets = null;
@@ -115,6 +138,7 @@ function createTranslator(rawDict, rawRules, config) {
     }
 
     function lookupStatic(normStr) {
+        if (normStr.length > maxDictKeyLen) return null;
         if (map.has(normStr)) return map.get(normStr);
         const lower = normStr.toLowerCase();
         return lowerMap.has(lower) ? lowerMap.get(lower) : null;
@@ -171,7 +195,7 @@ function createTranslator(rawDict, rawRules, config) {
             }
             primary = wordBuckets.get(valNorm.slice(0, end).toLowerCase()) || null;
         } else if (firstCharCode >= 48 && firstCharCode <= 57) {
-            if (digitPrefilter && digitPrefilter.test(valNorm)) {
+            if (digitPrefilter && valNorm.length <= maxWildTextLen && digitPrefilter.test(valNorm)) {
                 primary = digitRules;
             }
         }
@@ -190,7 +214,7 @@ function createTranslator(rawDict, rawRules, config) {
         if (primaryRule && (wildRules.length === 0 || primaryRule.idx < wildRules[0].idx)) {
             return applyRuleMatch(primaryRule, primaryMatch, depth);
         }
-        if (wildPrefilter && wildPrefilter.test(valNorm)) {
+        if (wildPrefilter && valNorm.length <= maxWildTextLen && wildPrefilter.test(valNorm)) {
             const maxIdx = primaryRule ? primaryRule.idx : Infinity;
             for (let i = 0; i < wildRules.length; i++) {
                 const rule = wildRules[i];
@@ -240,7 +264,9 @@ function createTranslator(rawDict, rawRules, config) {
         const direct = lookupStatic(valNorm);
         if (direct !== null) return direct;
 
-        const shortcutMatch = valNorm.match(SHORTCUT_RE);
+        const shortcutMatch = valNorm.endsWith(')') && valNorm.length <= maxDictKeyLen + 40
+            ? valNorm.match(SHORTCUT_RE)
+            : null;
         if (shortcutMatch) {
             const prefixTranslation = lookupStatic(normalizeText(shortcutMatch[1]));
             if (prefixTranslation !== null) {
@@ -251,7 +277,7 @@ function createTranslator(rawDict, rawRules, config) {
         const ruleHit = matchRules(valNorm, 0);
         if (ruleHit !== null) return ruleHit;
 
-        if (toolStatFullRe.test(valNorm)) {
+        if (valNorm.length <= 256 && toolStatFullRe.test(valNorm)) {
             const parts = valNorm.split(/\s*,\s*/);
             const transParts = [];
             for (let pi = 0; pi < parts.length; pi++) {
@@ -266,7 +292,7 @@ function createTranslator(rawDict, rawRules, config) {
             }
         }
 
-        if (enableLongPrefixLookup && valNorm.length >= 20 && valNorm.endsWith('...')) {
+        if (enableLongPrefixLookup && valNorm.length >= 20 && valNorm.length <= maxDictKeyLen + 3 && valNorm.endsWith('...')) {
             return lookupLongPrefix(valNorm);
         }
 
@@ -312,10 +338,24 @@ function createTranslator(rawDict, rawRules, config) {
 
     function translateMenuLabel(label) {
         if (!label || typeof label !== 'string') return null;
-        const m = label.match(/&([a-zA-Z])/);
+        if (!label.includes('&')) return translateString(label);
+        const masked = label.replace(/&&/g, '\u0000');
+        const m = masked.match(/&([a-zA-Z])/);
         if (m) {
-            const trans = translateString(label.replace('&', ''));
-            if (trans) return trans + '(&' + m[1].toUpperCase() + ')';
+            const strippedMasked = masked.replace(/&([a-zA-Z])/, '$1');
+            const plain = strippedMasked.replace(/\u0000/g, '&');
+            const trans = translateString(plain)
+                || (masked.includes('\u0000') ? translateString(strippedMasked.replace(/\u0000/g, '&&')) : null);
+            if (trans) {
+                return trans.replace(/&&|&/g, '&&') + '(&' + m[1].toUpperCase() + ')';
+            }
+        }
+        if (masked.includes('\u0000')) {
+            const direct = translateString(label);
+            if (direct) return direct;
+            const plain = masked.replace(/\u0000/g, '&');
+            const trans = translateString(plain);
+            return trans ? trans.replace(/&&|&/g, '&&') : null;
         }
         return translateString(label);
     }
@@ -324,7 +364,8 @@ function createTranslator(rawDict, rawRules, config) {
         norm: normalizeText,
         translateString,
         translateMenuLabel,
-        formatDuration
+        formatDuration,
+        compiledRules
     };
 }
 

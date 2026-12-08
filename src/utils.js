@@ -105,7 +105,7 @@ function getDictsHash() {
         const dictFiles = fs.readdirSync(DICTS_DIR).filter(file => file.endsWith('.json') && file !== 'state.json').sort();
         const tracked = [
             ...dictFiles.map(file => [file, path.join(DICTS_DIR, file)]),
-            ...['patcher.js', 'asar.js', 'utils.js', 'fragmentCompiler.js'].map(srcFile => [srcFile, path.join(__dirname, srcFile)]),
+            ...['patcher.js', 'asar.js', 'utils.js', 'templateCompiler.js'].map(srcFile => [srcFile, path.join(__dirname, srcFile)]),
             ...runtimeFiles
         ];
         for (const [name, fullPath] of tracked) {
@@ -136,6 +136,18 @@ function loadFragments() {
     const fragPath = path.join(DICTS_DIR, 'fragments.json');
     if (!fs.existsSync(fragPath)) return {};
     return JSON.parse(fs.readFileSync(fragPath, 'utf8'));
+}
+
+function loadTemplates() {
+    const tplPath = path.join(DICTS_DIR, 'templates.json');
+    if (!fs.existsSync(tplPath)) return {};
+    return JSON.parse(fs.readFileSync(tplPath, 'utf8'));
+}
+
+function loadAuditConfig() {
+    const auditPath = path.join(__dirname, 'inspector', 'auditConfig.json');
+    if (!fs.existsSync(auditPath)) return {};
+    return JSON.parse(fs.readFileSync(auditPath, 'utf8'));
 }
 
 function loadDictionariesByFile() {
@@ -342,12 +354,12 @@ function detectInstallationDir() {
     return candidates.find(dir => fs.existsSync(dir) && (fs.existsSync(path.join(dir, 'resources', 'app.asar')) || fs.existsSync(path.join(dir, 'app.asar')))) || null;
 }
 
-function getResourcesDir() {
-    const installDir = detectInstallationDir();
-    if (!installDir) return null;
-    const resDir = path.join(installDir, 'resources');
+function getResourcesDir(installDir) {
+    const baseDir = (typeof installDir === 'string' && installDir.trim()) ? installDir : detectInstallationDir();
+    if (!baseDir) return null;
+    const resDir = path.join(baseDir, 'resources');
     if (fs.existsSync(path.join(resDir, 'app.asar'))) return resDir;
-    return fs.existsSync(path.join(installDir, 'app.asar')) ? installDir : resDir;
+    return fs.existsSync(path.join(baseDir, 'app.asar')) ? baseDir : resDir;
 }
 
 function isInvokedByClient() {
@@ -377,6 +389,8 @@ module.exports = {
     loadConfig,
     loadRules,
     loadFragments,
+    loadTemplates,
+    loadAuditConfig,
     loadDictionariesByFile,
     loadDictionary,
     closeAntigravityProcesses,

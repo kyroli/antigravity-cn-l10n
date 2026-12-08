@@ -1,7 +1,74 @@
 [
     {
-        "pattern": "^\\(Recommended\\)\\s+(.+)$",
-        "replacement": "(推荐) $1"
+        "pattern": "^An embedded page at (.+?) wants to connect to a (HID|USB) device$",
+        "replacement": "位于 $1 的嵌入式页面想要连接到 $2 设备",
+        "rawGroups": [
+            1,
+            2
+        ]
+    },
+    {
+        "pattern": "^Error while running:? (.+)$",
+        "replacement": "运行 $1 时出错",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Open (Live|Voice) transcript, ([^·]+?) · (\\d+(?:h \\d+m \\d+s|m \\d+s|s))\\. Summarizing call$",
+        "replacement": "打开$1转录，$2 · $3。正在总结通话"
+    },
+    {
+        "pattern": "^Open (Live|Voice) transcript, (.+?)\\. Summarizing call$",
+        "replacement": "打开$1转录，$2。正在总结通话"
+    },
+    {
+        "pattern": "^Open (Live|Voice) transcript, ([^·]+?) · (\\d+(?:h \\d+m \\d+s|m \\d+s|s))\\. (.+)$",
+        "replacement": "打开$1转录，$2 · $3。$4",
+        "rawGroups": [
+            4
+        ]
+    },
+    {
+        "pattern": "^Open (Live|Voice) transcript, (.+?)\\. (.+)$",
+        "replacement": "打开$1转录，$2。$3",
+        "rawGroups": [
+            3
+        ]
+    },
+    {
+        "pattern": "^Open (Live|Voice) transcript, ([^·]+?) · (\\d+(?:h \\d+m \\d+s|m \\d+s|s))$",
+        "replacement": "打开$1转录，$2 · $3"
+    },
+    {
+        "pattern": "^Open (Live|Voice) transcript, (.+)$",
+        "replacement": "打开$1转录，$2"
+    },
+    {
+        "pattern": "^No audio from (.+?)\\. Switch microphone\\.?$",
+        "replacement": "未检测到来自 $1 的音频。切换麦克风。",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Couldn't load older messages,\\s*retry,\\s*showing\\s+(\\d+)\\s+of\\s+(\\d+)$",
+        "replacement": "无法加载历史消息（点击重试），当前显示 $1 / $2 条",
+        "rawGroups": [
+            1,
+            2
+        ]
+    },
+    {
+        "pattern": "^You need at least (\\d+) AI Credits to send messages\\. To continue using this model now, purchase more AI Credits\\.?$",
+        "replacement": "您需要至少 $1 点 AI 额度才能发送消息。如需立即继续使用此模型，请购买更多 AI 额度。",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^You need more AI Credits to send messages\\. To continue using this model now, purchase more AI Credits\\.?$",
+        "replacement": "您需要更多 AI 额度才能发送消息。如需立即继续使用此模型，请购买更多 AI 额度。"
     },
     {
         "pattern": "^You have used some of your (\\d+)-hour limit, it will fully refresh in ([^.]+?)\\.?$",
@@ -26,57 +93,11 @@
         ]
     },
     {
-        "pattern": "^Refreshes in (.+?)$",
-        "replacement": "$1 后刷新"
-    },
-    {
-        "pattern": "^Resets in (.+)$",
-        "replacement": "$1 后重置"
-    },
-    {
         "pattern": "^You can upgrade to a (.+?) plan to receive higher rate limits\\.?$",
         "replacement": "您可以升级至 $1 订阅方案以获取更高的速率限制。",
         "rawGroups": [
             1
         ]
-    },
-    {
-        "pattern": "^Learn more about (.+)$",
-        "replacement": "了解更多关于 $1 的信息"
-    },
-    {
-        "pattern": "^Yes, and always allow '(.+)' in this project$",
-        "replacement": "是，且在此项目中始终允许 '$1'",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Yes, and always allow '(.+)'$",
-        "replacement": "是，且始终允许 '$1'",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(\\d+) tools? enabled$",
-        "replacement": "$1 个工具已启用"
-    },
-    {
-        "pattern": "^Show (\\d+) more\\.\\.\\.$",
-        "replacement": "显示另外 $1 个..."
-    },
-    {
-        "pattern": "^Show (\\d+) more$",
-        "replacement": "显示另外 $1 个"
-    },
-    {
-        "pattern": "^See all \\((\\d+)\\)$",
-        "replacement": "显示全部 ($1)"
-    },
-    {
-        "pattern": "^Available AI Credits: (\\d+)$",
-        "replacement": "可用 AI 额度：$1"
     },
     {
         "pattern": "^Version\\s+([\\d\\.]+)$",
@@ -118,70 +139,8 @@
         "caseSensitive": true
     },
     {
-        "pattern": "^(.+?): context deadline exceeded$",
-        "replacement": "$1: 请求超时 (context deadline exceeded)",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+?): i\\/o timeout$",
-        "replacement": "$1: I/O 超时 (i/o timeout)",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^failed to remove worktree: fatal: '(.+)' is a main working tree: exit status (\\d+)$",
-        "replacement": "移除 Worktree 失败：fatal: '$1' 是主工作树 (main working tree)（退出状态码：$2）",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^failed to remove worktree: fatal: '(.+)' is a main working tree$",
-        "replacement": "移除 Worktree 失败：fatal: '$1' 是主工作树 (main working tree)",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^failed to remove worktree: (.+)$",
-        "replacement": "移除 Worktree 失败：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Models within this group: (.+)$",
-        "replacement": "该分组中的模型：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Work locally on (.+?)$",
-        "replacement": "在本地开发 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Worktree from (.+?), and reuse (.+?)$",
-        "replacement": "从 $1 创建 Worktree，并复用 $2",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
         "pattern": "^(\\d+) archived conversations?\\.?$",
         "replacement": "$1 个归档对话"
-    },
-    {
-        "pattern": "^\\((\\d+) image attachments?\\)$",
-        "replacement": "($1 个图片附件)"
     },
     {
         "pattern": "^((?:Your|You have (?:hit|used some of) your) (?:\\d+-hour|weekly) limit[^.]+\\.)\\s+(.+)$",
@@ -228,10 +187,6 @@
         "replacement": "如果您使用的是受支持的付费订阅方案，可在此期间使用 AI 额度。"
     },
     {
-        "pattern": "^(\\d+) active conversations? and (\\d+) archived conversations?$",
-        "replacement": "$1 个活跃对话和 $2 个归档对话"
-    },
-    {
         "pattern": "^(Post|Get|Put|Delete) \"(https?://.+?)\": (.+)$",
         "replacement": "向 \"$2\" 发送 $1 请求失败：$3",
         "rawGroups": [
@@ -247,66 +202,11 @@
         ]
     },
     {
-        "pattern": "^Used MCP tool: (.+)$",
-        "replacement": "已调用 MCP 工具：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
         "pattern": "^No MCP servers found for [\"']?(.+?)[\"']?$",
         "replacement": "未找到匹配“$1”的 MCP 服务器",
         "rawGroups": [
             1
         ]
-    },
-    {
-        "pattern": "^Error installing MCP server: (.+)$",
-        "replacement": "安装 MCP 服务器失败：$1"
-    },
-    {
-        "pattern": "^Error toggling MCP server: (.+)$",
-        "replacement": "切换 MCP 服务器状态失败：$1"
-    },
-    {
-        "pattern": "^Error deleting MCP server: (.+)$",
-        "replacement": "删除 MCP 服务器失败：$1"
-    },
-    {
-        "pattern": "^Don't show this for (\\d+) days?$",
-        "replacement": "$1 天内不再显示此提示"
-    },
-    {
-        "pattern": "^Last (\\d+) days?$",
-        "replacement": "最近 $1 天"
-    },
-    {
-        "pattern": "^Mark (\\d+) conversations? as read$",
-        "replacement": "将 $1 个对话标记为已读"
-    },
-    {
-        "pattern": "^Setup may take over (\\d+) minutes?\\. Please keep this screen open during setup\\.$",
-        "replacement": "设置可能需要超过 $1 分钟，请在此期间保持当前界面开启。"
-    },
-    {
-        "pattern": "^Media upload failed after (\\d+) attempts?\\.$",
-        "replacement": "媒体文件在尝试 $1 次后上传失败。"
-    },
-    {
-        "pattern": "^(\\d+) files? selected$",
-        "replacement": "已选择 $1 个文件"
-    },
-    {
-        "pattern": "^(\\d+) items? selected$",
-        "replacement": "已选择 $1 个项目"
-    },
-    {
-        "pattern": "^(\\d+) running agents?$",
-        "replacement": "$1 个正在运行的 Agent"
-    },
-    {
-        "pattern": "^(\\d+) active tasks?$",
-        "replacement": "$1 个活跃任务"
     },
     {
         "pattern": "^Task \"(.+)\"\\.?$",
@@ -323,27 +223,6 @@
         ]
     },
     {
-        "pattern": "^All changes since (.+)$",
-        "replacement": "自 $1 以来的所有变更",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Push (\\d+) commits? to (.+)$",
-        "replacement": "推送 $1 个提交至 $2",
-        "rawGroups": [
-            2
-        ]
-    },
-    {
-        "pattern": "^Publish (.+) to origin$",
-        "replacement": "将 $1 发布至 origin",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
         "pattern": "^No commits to push(?: to .+)?$",
         "replacement": "没有需要推送的提交"
     },
@@ -353,18 +232,6 @@
         "rawGroups": [
             1
         ]
-    },
-    {
-        "pattern": "^Thinking for\\s+(.+)$",
-        "replacement": "正在思考 $1"
-    },
-    {
-        "pattern": "^Thought for\\s+(.+)$",
-        "replacement": "已思考 $1"
-    },
-    {
-        "pattern": "^Worked for\\s+(.+)$",
-        "replacement": "已工作 $1"
     },
     {
         "pattern": "^No more older messages,\\s*showing\\s+(\\d+)\\s+of\\s+(\\d+)$",
@@ -386,33 +253,6 @@
         "replacement": "$1 个活跃对话"
     },
     {
-        "pattern": "^Send feedback as\\s+(.+)$",
-        "replacement": "以 $1 身份发送反馈",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Show (\\d+) breakdowns?$",
-        "replacement": "显示 $1 项细目"
-    },
-    {
-        "pattern": "^See more in (.+)$",
-        "replacement": "查看更多 $1"
-    },
-    {
-        "pattern": "^See less in (.+)$",
-        "replacement": "收起 $1"
-    },
-    {
-        "pattern": "^The server could not find the requested (.+)$",
-        "replacement": "服务器无法找到所请求的 $1"
-    },
-    {
-        "pattern": "^(\\d+) agents? running$",
-        "replacement": "$1 个 Agent 运行中"
-    },
-    {
         "pattern": "^Opening\\s+([a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}(?::\\d+)?)$",
         "replacement": "正在打开 $1",
         "rawGroups": [
@@ -427,75 +267,6 @@
         ]
     },
     {
-        "pattern": "^Back to (.+)$",
-        "replacement": "返回到 $1"
-    },
-    {
-        "pattern": "^Your quota for this model will reset on (.+?)\\. Switch to another available model to continue\\.$",
-        "replacement": "您此模型的配额将于 $1 重置。请切换到其他可用模型以继续。"
-    },
-    {
-        "pattern": "^Your quota for (.+?) will reset on (.+?)\\. Switch to another available model to continue\\.$",
-        "replacement": "您的 $1 配额将于 $2 重置。请切换到其他可用模型以继续。",
-        "safeGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Your quota for (.+?) has been reached\\. Switch to another available model to continue\\.$",
-        "replacement": "您已达到 $1 的配额上限。请切换到其他可用模型以继续。",
-        "safeGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Yes, save rule for '(.+)' when not in a project$",
-        "replacement": "是，且在未处于项目中时保存针对 '$1' 的规则",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Yes, save rule for '(.+)' in this project$",
-        "replacement": "是，且在此项目中保存针对 '$1' 的规则",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Yes, always allow (.+) when not in a project$",
-        "replacement": "是，且在未处于项目中时始终允许 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Yes, always allow (.+) in this project$",
-        "replacement": "是，且在此项目中始终允许 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Yes, and always allow '(.+)' when not in a project$",
-        "replacement": "是，且在未处于项目中时始终允许 '$1'",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Show (\\d+) earlier steps?$",
-        "replacement": "显示较早的 $1 个步骤"
-    },
-    {
-        "pattern": "^(\\d+) tasks? running$",
-        "replacement": "$1 个任务运行中"
-    },
-    {
-        "pattern": "^Updated (.+?)\\s+ago$",
-        "replacement": "更新于 $1 前"
-    },
-    {
         "pattern": "^Updated (?:on\\s+)?((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\\s+\\d{1,2}(?:,\\s*\\d{4})?|\\d{4}-\\d{2}-\\d{2}(?:\\s+\\d{1,2}:\\d{2}(?::\\d{2})?)?|\\d{1,2}\\/\\d{1,2}\\/\\d{2,4})$",
         "replacement": "更新于 $1",
         "rawGroups": [
@@ -503,88 +274,8 @@
         ]
     },
     {
-        "pattern": "^Forked from (.+)$",
-        "replacement": "Fork 自 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Turn (\\d+) of (\\d+)$",
-        "replacement": "第 $1 / $2 轮"
-    },
-    {
-        "pattern": "^Step (\\d+) of (\\d+)$",
-        "replacement": "第 $1 / $2 步"
-    },
-    {
-        "pattern": "^Show (\\d+) more subagents?$",
-        "replacement": "显示另外 $1 个子 Agent"
-    },
-    {
-        "pattern": "^View (\\d+) side questions?$",
-        "replacement": "查看 $1 个旁支问题"
-    },
-    {
-        "pattern": "^Side Question: (.+)$",
-        "replacement": "旁支问题：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Edit side question title: (.+)$",
-        "replacement": "编辑旁支问题标题：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Still thinking, (\\d+) seconds$",
-        "replacement": "仍在思考，已用时 $1 秒"
-    },
-    {
         "pattern": "^Running for (\\d+(?:\\.\\d+)?\\s*(?:ms|seconds?|sec|s|minutes?|min|m|hours?|hr|h|days?|d)(?:\\s*,?\\s*\\d+(?:\\.\\d+)?\\s*(?:ms|seconds?|sec|s|minutes?|min|m|hours?|hr|h|days?|d))*)$",
         "replacement": "已运行 $1"
-    },
-    {
-        "pattern": "^Using browser \\((.+)\\)$",
-        "replacement": "正在使用浏览器 ($1)"
-    },
-    {
-        "pattern": "^(\\d+) browser steps?$",
-        "replacement": "$1 个浏览器步骤"
-    },
-    {
-        "pattern": "^Sort and filter conversations \\((\\d+) active\\)$",
-        "replacement": "排序与筛选对话（$1 个活跃）"
-    },
-    {
-        "pattern": "^Proceed with implementation plan and (\\d+) comments?$",
-        "replacement": "附带 $1 条评论继续执行实现计划"
-    },
-    {
-        "pattern": "^(\\d+) comments? in (.+)$",
-        "replacement": "$2 中有 $1 条评论",
-        "rawGroups": [
-            2
-        ]
-    },
-    {
-        "pattern": "^Comment \\((\\d+)\\)$",
-        "replacement": "评论 ($1)"
-    },
-    {
-        "pattern": "^Send all \\((\\d+)\\)$",
-        "replacement": "全部发送 ($1)"
-    },
-    {
-        "pattern": "^Stop (\\d+) selected$",
-        "replacement": "停止所选的 $1 项"
-    },
-    {
-        "pattern": "^\\+(\\d+) more \\(Show all\\)$",
-        "replacement": "还有 $1 项（显示全部）"
     },
     {
         "pattern": "^((?:Your plan's baseline quota will refresh on .+?\\.|You need (?:at least \\d+|more) AI Credits to send messages\\.\\s*To continue using .+? now, purchase more AI Credits\\.))\\s+(.+)$",
@@ -616,32 +307,8 @@
         ]
     },
     {
-        "pattern": "^(\\d+) models? selected$",
-        "replacement": "已选择 $1 个模型"
-    },
-    {
         "pattern": "^Model unavailable, retrying in (\\d+)s(.*)$",
         "replacement": "模型暂不可用，$1 秒后重试$2"
-    },
-    {
-        "pattern": "^Reset (\\d+) overrides?$",
-        "replacement": "重置 $1 项覆盖配置"
-    },
-    {
-        "pattern": "^Reset (.+) to default$",
-        "replacement": "将 $1 重置为默认值"
-    },
-    {
-        "pattern": "^Recording shortcut for (.+)\\. Press keys to bind, Enter to save, Escape to cancel\\.$",
-        "replacement": "正在为 $1 录制快捷键。请按下按键进行绑定，按 Enter 保存，按 Escape 取消。"
-    },
-    {
-        "pattern": "^Add shortcut for (.+)$",
-        "replacement": "为 $1 添加快捷键"
-    },
-    {
-        "pattern": "^Conflicts with \"(.+)\" \\(press Enter to replace\\)$",
-        "replacement": "与 \"$1\" 冲突（按 Enter 替换）"
     },
     {
         "pattern": "^Allow ('[^']+'|\"[^\"]+\"|[^\\s?]+(?:\\s+[^\\s?]+){0,1})\\?$",
@@ -651,82 +318,8 @@
         ]
     },
     {
-        "pattern": "^Save rule to always allow (.+)\\?$",
-        "replacement": "保存规则以始终允许 $1？",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Yes, allow downloads from (.+) for this run$",
-        "replacement": "是，仅此次运行允许从 $1 下载",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Yes, allow downloads from (.+) in this conversation$",
-        "replacement": "是，在此对话中允许从 $1 下载",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Yes, always allow downloads from (.+)$",
-        "replacement": "是，始终允许从 $1 下载",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Yes, allow (.+) in this conversation$",
-        "replacement": "是，在此对话中允许 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Yes, always allow (.+)$",
-        "replacement": "是，始终允许 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Yes, and always allow '(.+)' in this conversation$",
-        "replacement": "是，且在此对话中始终允许 '$1'",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Yes, save rule for '(.+)' globally$",
-        "replacement": "是，全局保存针对 '$1' 的规则",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Yes, save rule for '(.+)' in this conversation$",
-        "replacement": "是，在此对话中保存针对 '$1' 的规则",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
         "pattern": "^Open ([a-zA-Z0-9.+-]+) link\\?$",
         "replacement": "打开 $1 链接？",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Downloads, (\\d+)% complete$",
-        "replacement": "下载进度：$1%"
-    },
-    {
-        "pattern": "^Check if there is a typo in (.+?), or open the page in your external browser\\.$",
-        "replacement": "请检查 $1 是否有拼写错误，或在外部浏览器中打开该页面。",
         "rawGroups": [
             1
         ]
@@ -760,47 +353,6 @@
         ]
     },
     {
-        "pattern": "^(\\d+) Files? With Changes$",
-        "replacement": "$1 个文件有更改"
-    },
-    {
-        "pattern": "^The folder \"(.+?)\" does not exist\\. Would you like to create it\\?$",
-        "replacement": "文件夹 \"$1\" 不存在。您要创建它吗？",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Are you sure you want to delete the hook \"(.+)\"\\?$",
-        "replacement": "确定要删除 Hook \"$1\" 吗？",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Created automation \"(.+)\"\\.$",
-        "replacement": "已创建自动化任务 \"$1\"。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Credentials expire in (.+)\\. Refresh credentials to keep this automation running$",
-        "replacement": "凭据将在 $1 后过期。请刷新凭据以保持此自动化任务持续运行"
-    },
-    {
-        "pattern": "^Daily at (.+)$",
-        "replacement": "每天 $1"
-    },
-    {
-        "pattern": "^Every (\\d+) minutes?$",
-        "replacement": "每 $1 分钟"
-    },
-    {
-        "pattern": "^Every (\\d+) hours?$",
-        "replacement": "每 $1 小时"
-    },
-    {
         "pattern": "^((?:Uses your local files and tools|Runs even when your computer is off)\\.)\\s+(.+)$",
         "replacement": "$1 $2"
     },
@@ -813,20 +365,6 @@
         "replacement": "即使您的电脑关机也能继续运行。"
     },
     {
-        "pattern": "^Add (\\d+) plugins? from (.+)$",
-        "replacement": "从 $2 添加 $1 个插件",
-        "rawGroups": [
-            2
-        ]
-    },
-    {
-        "pattern": "^Adding plugins from (.+)$",
-        "replacement": "正在从 $1 添加插件",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
         "pattern": "^No (plugins|apps) found for \"(.+)\"\\.$",
         "replacement": "未找到匹配 \"$2\" 的$1。",
         "rawGroups": [
@@ -834,38 +372,8 @@
         ]
     },
     {
-        "pattern": "^Setting up WSL: (.+)$",
-        "replacement": "正在配置 WSL：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^See (\\d+) more$",
-        "replacement": "查看另外 $1 项"
-    },
-    {
         "pattern": "^\\+\\s*See (\\d+) more$",
         "replacement": "+ 查看另外 $1 项"
-    },
-    {
-        "pattern": "^\\+(\\d+) more$",
-        "replacement": "还有 $1 项"
-    },
-    {
-        "pattern": "^\\+(\\d+) attachments?$",
-        "replacement": "+$1 个附件"
-    },
-    {
-        "pattern": "^System default \\((.+)\\)$",
-        "replacement": "系统默认 ($1)"
-    },
-    {
-        "pattern": "^(.+), voice (\\d+) of (\\d+)$",
-        "replacement": "$1，第 $2 / $3 个音色",
-        "safeGroups": [
-            1
-        ]
     },
     {
         "pattern": "^Voice speed, ([\\d.]+)x$",
@@ -876,137 +384,8 @@
         "replacement": "播放速度 $1x"
     },
     {
-        "pattern": "^Started voice chat · (.+)$",
-        "replacement": "已开始语音对话 · $1"
-    },
-    {
-        "pattern": "^Stopped voice chat · (.+)$",
-        "replacement": "已结束语音对话 · $1"
-    },
-    {
-        "pattern": "^Voice chat · (.+) · (.+)$",
-        "replacement": "语音对话 · $1 · $2"
-    },
-    {
-        "pattern": "^Deleted (\\d+) recordings? \\((.+?)\\)$",
-        "replacement": "已删除 $1 条录音 ($2)"
-    },
-    {
         "pattern": "^(\\d+) calls? · (.+ MB)$",
         "replacement": "$1 次通话 · $2"
-    },
-    {
-        "pattern": "^Managed by the (.+) automation$",
-        "replacement": "由 $1 自动化任务管理",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Managed by the (.+) plugin$",
-        "replacement": "由 $1 插件管理",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Open the (.+) plugin$",
-        "replacement": "打开 $1 插件",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Open (.+) skill$",
-        "replacement": "打开 $1 技能",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Plugins in (.+)$",
-        "replacement": "$1 中的插件",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Account this MCP server uses: (.+)$",
-        "replacement": "此 MCP 服务器使用的账户：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Make (.+) the default (.+) account$",
-        "replacement": "将 $1 设为默认 $2 账户",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Secret for a new (.+) account$",
-        "replacement": "新 $1 账户的密钥",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Sign in to (.+) on this computer$",
-        "replacement": "在此电脑上登录 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Sign in to (.+) remotely$",
-        "replacement": "远程登录 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Sign in from the (.+) panel\\.$",
-        "replacement": "请从 $1 面板登录。"
-    },
-    {
-        "pattern": "^Context window (\\d+)% full$",
-        "replacement": "上下文窗口已使用 $1%"
-    },
-    {
-        "pattern": "^Exceeded the customization token budget \\((\\d+) tokens\\) and was excluded from context\\.$",
-        "replacement": "超出自定义项 Token 预算（$1 Token），已从上下文中排除。"
-    },
-    {
-        "pattern": "^All tools in this MCP server \\((\\d+) tokens\\) exceeded the customization budget and were excluded from context\\.$",
-        "replacement": "此 MCP 服务器中的所有工具（$1 Token）超出自定义项预算，已从上下文中排除。"
-    },
-    {
-        "pattern": "^Marked (\\d+) conversations? as read$",
-        "replacement": "已将 $1 个对话标记为已读"
-    },
-    {
-        "pattern": "^You have (\\d+) conversations? in progress\\. Updating will cancel them and you'll need to manually restart them\\.$",
-        "replacement": "您有 $1 个正在进行的对话。更新将取消这些对话，之后您需要手动重新启动它们。"
-    },
-    {
-        "pattern": "^Zoom (\\d+)%, reset to fit$",
-        "replacement": "缩放 $1%，点击重置以适应屏幕"
-    },
-    {
-        "pattern": "^Proceed to (.+?) \\(unsafe\\)$",
-        "replacement": "继续前往 $1 (不安全)",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Download from (.+)$",
-        "replacement": "从 $1 下载",
-        "rawGroups": [
-            1
-        ]
     },
     {
         "pattern": "^Help us improve (.+?)\\.?$",
@@ -1028,17 +407,6 @@
         ]
     },
     {
-        "pattern": "^Opening (.+)'s conversation needs the app\\.$",
-        "replacement": "需在客户端中打开 $1 的对话。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^overview · from the narrator's notes · (.+)$",
-        "replacement": "概览 · 来自旁白记录 · $1"
-    },
-    {
         "pattern": "^the narrator's view failed \\(no (.+) within (\\d+(?:\\.\\d+)?)s\\)$",
         "replacement": "旁白视图加载失败（在 $2 秒内未收到 $1）",
         "rawGroups": [
@@ -1052,13 +420,6 @@
     {
         "pattern": "^the narrator's view failed \\(error:\\s*(.+)\\)$",
         "replacement": "旁白视图加载失败（错误：$1）",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^the narrator's view failed \\((.+)\\)$",
-        "replacement": "旁白视图加载失败（$1）",
         "rawGroups": [
             1
         ]
@@ -1078,20 +439,8 @@
         ]
     },
     {
-        "pattern": "^(\\d+) posts? since the view was updated$",
-        "replacement": "自视图更新以来已有 $1 条新消息"
-    },
-    {
-        "pattern": "^Narrator read up to #(\\d+) of (\\d+)$",
-        "replacement": "旁白已读至 #$1（共 $2 条）"
-    },
-    {
         "pattern": "^read #(\\d+)\\s*·\\s*updated (.+?)\\s+ago$",
         "replacement": "已读 #$1 · $2 前更新"
-    },
-    {
-        "pattern": "^read #(\\d+)$",
-        "replacement": "已读 #$1"
     },
     {
         "pattern": "^([^:]+): last step failed \\(quota\\)$",
@@ -1141,57 +490,6 @@
         ]
     },
     {
-        "pattern": "^Copied \"(.+)\"\\. Paste it to the coordinator and say what you want changed\\.$",
-        "replacement": "已复制“$1”。请粘贴给协调器并说明希望修改的内容。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Copied \"(.+)\"\\. Paste it to the coordinator on its machine\\.$",
-        "replacement": "已复制“$1”。请粘贴给其所在机器上的协调器。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Copied \"(.+)\"\\. Paste it to the coordinator on (.+)\\.$",
-        "replacement": "已复制“$1”。请粘贴给 $2 上的协调器。",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Tell it \"(.+) \\.{3}\" to the coordinator on its machine\\.$",
-        "replacement": "请转告其所在机器上的协调器：“$1 ...”",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Tell it \"(.+) \\.{3}\" to the coordinator on (.+)\\.$",
-        "replacement": "请转告 $2 上的协调器：“$1 ...”",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Copied \"(.+)\"\\. Paste it in the chat\\.$",
-        "replacement": "已复制“$1”。请粘贴到对话中。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Type \"(.+)\" in the chat\\.$",
-        "replacement": "请在对话中输入“$1”。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
         "pattern": "^#([^\\s]+) is archived: this addresses nobody$",
         "replacement": "#$1 已归档：此提及不会唤醒任何人",
         "rawGroups": [
@@ -1228,32 +526,8 @@
         ]
     },
     {
-        "pattern": "^(\\d+)\\s+needs?\\s+you$",
-        "replacement": "$1 项待您处理"
-    },
-    {
-        "pattern": "^(\\d+)\\s+blocked$",
-        "replacement": "$1 项已阻塞"
-    },
-    {
-        "pattern": "^(\\d+)\\s+threads?\\s+open$",
-        "replacement": "$1 条任务线进行中"
-    },
-    {
-        "pattern": "^(\\d+)\\s+active$",
-        "replacement": "$1 项活跃"
-    },
-    {
         "pattern": "^Up next\\s*·\\s*(\\d+)$",
         "replacement": "即将开始 · $1"
-    },
-    {
-        "pattern": "^(\\d+)\\s+of\\s+(\\d+)\\s+tasks done$",
-        "replacement": "$1 / $2 项任务已完成"
-    },
-    {
-        "pattern": "^(\\d+)\\s+of\\s+(\\d+)$",
-        "replacement": "$1 / $2"
     },
     {
         "pattern": "^(.+?)\\s*·\\s*(\\d+) machines?$",
@@ -1261,28 +535,6 @@
         "safeGroups": [
             1
         ]
-    },
-    {
-        "pattern": "^last seen\\s+(.+?)\\s+ago$",
-        "replacement": "上次在线 $1 前"
-    },
-    {
-        "pattern": "^Runs on (.+)$",
-        "replacement": "运行于 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^→ @(.+)$",
-        "replacement": "等待 @$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(\\d+)\\s+posts?$",
-        "replacement": "$1 条消息"
     },
     {
         "pattern": "^(⏎|Enter|⌥⏎|Alt\\+Enter)\\s+Sends immediately$",
@@ -1341,13 +593,6 @@
         ]
     },
     {
-        "pattern": "^Sign in to use (.+)!$",
-        "replacement": "登录以使用 $1！",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
         "pattern": "^Sign in to (?!continue\\b|sync\\b|use\\b|access\\b|view\\b|get\\b|start\\b|manage\\b|enable\\b|connect\\b|save\\b|unlock\\b|your\\b)(.+)$",
         "replacement": "登录 $1",
         "rawGroups": [
@@ -1359,20 +604,6 @@
         "replacement": "当前 · $1"
     },
     {
-        "pattern": "^Installing into (.+?)\\.{3}$",
-        "replacement": "正在安装到 $1...",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Scan this QR code with the camera on the device that has your passkey for (.+)$",
-        "replacement": "使用存有 $1 通行密钥的设备相机扫描此二维码",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
         "pattern": "^(.+?) wants to connect to a (HID|USB) device$",
         "replacement": "$1 想要连接到 $2 设备",
         "rawGroups": [
@@ -1381,156 +612,8 @@
         ]
     },
     {
-        "pattern": "^(.+?) wants to connect to a serial port$",
-        "replacement": "$1 想要连接到串口",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^The WSL distro \"(.+?)\" is no longer installed\\.$",
-        "replacement": "WSL 发行版 \"$1\" 已不再安装。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^SSH: (.+)$",
-        "replacement": "SSH：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
         "pattern": "^Connecting to the (?:running|Antigravity) server on (.+?)\\.{3}$",
         "replacement": "正在连接到 $1 上的 Antigravity 服务器...",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Connecting to (.+?)\\.{3}$",
-        "replacement": "正在连接到 $1...",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Connecting to (.+)$",
-        "replacement": "正在连接到 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Reconnecting to (.+?)\\.{3}$",
-        "replacement": "正在重新连接到 $1...",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Disconnected from (.+)$",
-        "replacement": "已与 $1 断开连接",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Checking (.+?)\\.{3}$",
-        "replacement": "正在检查 $1...",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Waiting for another window to finish installing on (.+?)\\.{3}$",
-        "replacement": "正在等待另一个窗口完成在 $1 上的安装...",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Replacing an invalid server binary on (.+?)\\.{3}$",
-        "replacement": "正在替换 $1 上无效的服务器二进制文件...",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Downloading the Antigravity server on (.+?)\\.{3}$",
-        "replacement": "正在 $1 上下载 Antigravity 服务器...",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Uploading the Antigravity server to (.+?)\\.{3}$",
-        "replacement": "正在将 Antigravity 服务器上传到 $1...",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Installed the Antigravity server on (.+)\\.$",
-        "replacement": "已在 $1 上安装 Antigravity 服务器。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Starting the Antigravity server on (.+?)\\.{3}$",
-        "replacement": "正在 $1 上启动 Antigravity 服务器...",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Stop the Antigravity server on (.+)\\?$",
-        "replacement": "是否停止 $1 上的 Antigravity 服务器？",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Agents keep running on (.+) unless its server stopped\\.$",
-        "replacement": "除非服务器已停止，否则 Agent 会继续在 $1 上运行。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Agents keep running on (.+)\\.$",
-        "replacement": "Agent 会继续在 $1 上运行。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Logs: (.+)$",
-        "replacement": "日志：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+) did not start the setup within (\\d+) s\\. ssh \\(e\\.g\\. a ProxyCommand or ProxyJump login\\) or a command in your shell startup files \\(e\\.g\\. ~/\\.bashrc\\) may be waiting for input\\.$",
-        "replacement": "$1 未能在 $2 秒内开始初始化。ssh（例如 ProxyCommand 或 ProxyJump 登录）或您的 Shell 启动脚本（例如 ~/.bashrc）中的命令可能正在等待输入。",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Timed out connecting to (.+)\\.$",
-        "replacement": "连接 $1 超时。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^The connection to (.+) was lost: (.+)$",
-        "replacement": "与 $1 的连接已断开：$2",
         "rawGroups": [
             1
         ]
@@ -1566,89 +649,8 @@
         ]
     },
     {
-        "pattern": "^The sign-in request of the Antigravity server on (.+) doesn't match what this app expects, so it was not opened\\. Update Antigravity, or restart the server on that host\\.$",
-        "replacement": "$1 上的 Antigravity 服务器发起的登录请求与当前应用预期不符，因此未予打开。请更新 Antigravity，或重启该主机上的服务器。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Local port (\\d+) is in use, so the sign-in callback can't reach (.+)\\. Close the program using it and sign in again\\. \\((.+)\\)$",
-        "replacement": "本地端口 $1 已被占用，导致登录回调无法送达 $2。请关闭占用该端口的程序后重新登录。($3)",
-        "rawGroups": [
-            1,
-            2,
-            3
-        ]
-    },
-    {
         "pattern": "^Could not run \"([^\"]+)\"\\. Install OpenSSH or set ANTIGRAVITY_SSH_BIN\\.$",
         "replacement": "无法运行“$1”。请安装 OpenSSH 或设置 ANTIGRAVITY_SSH_BIN。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Could not run ssh: (.+)$",
-        "replacement": "无法运行 ssh：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^ssh could not listen on its SOCKS port (\\d+)\\.$",
-        "replacement": "ssh 无法在其 SOCKS 端口 $1 上监听。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Neither (.+) nor this computer could download the Antigravity server: (.+)$",
-        "replacement": "$1 与当前计算机均无法下载 Antigravity 服务器：$2",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^The Antigravity server on (.+) stopped\\.$",
-        "replacement": "$1 上的 Antigravity 服务器已停止。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^The Antigravity server on (.+) did not respond through the SSH tunnel \\((.+)\\)\\.$",
-        "replacement": "$1 上的 Antigravity 服务器未通过 SSH 隧道响应 ($2)。",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Couldn't connect to the SSH host \\((.+)\\)\\.$",
-        "replacement": "无法连接到 SSH 主机 ($1)。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^The Antigravity server failed to start on the SSH host\\. See its log in (.+) on that host\\.$",
-        "replacement": "Antigravity 服务器未能在 SSH 主机上启动。请查看该主机上 $1 中的日志。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Can't (.+?): no private folder to use \\((.+)\\)\\.$",
-        "replacement": "无法$1：没有可用的私有文件夹 ($2)。",
-        "rawGroups": [
-            2
-        ]
-    },
-    {
-        "pattern": "^Can't answer ssh's prompts: (.+)$",
-        "replacement": "无法响应 ssh 的提示：$1",
         "rawGroups": [
             1
         ]
@@ -1659,24 +661,6 @@
         "rawGroups": [
             1
         ]
-    },
-    {
-        "pattern": "^No hosts in (.+) yet\\. Type one above\\.$",
-        "replacement": "在 $1 中尚无主机。请在上方输入。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^No hosts in (.+) yet$",
-        "replacement": "$1 中尚无主机",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(\\d+) hidden hosts?$",
-        "replacement": "$1 个已隐藏的主机"
     },
     {
         "pattern": "^Invalid port \"([^\"]+)\": use a number from 1 to 65535\\.$",
@@ -1707,48 +691,6 @@
         ]
     },
     {
-        "pattern": "^The SSH host is too long \\(at most (\\d+) characters\\)\\.$",
-        "replacement": "SSH 主机地址过长（最多 $1 个字符）。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^The SSH config file (.+) doesn't exist or can't be read\\.$",
-        "replacement": "SSH 配置文件 $1 不存在或无法读取。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^The SSH config file (.+) isn't a file\\.$",
-        "replacement": "SSH 配置文件 $1 不是普通文件。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^The SSH config file (.+) is over 4 MiB\\.$",
-        "replacement": "SSH 配置文件 $1 超过 4 MiB。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^SSH Config \\((.+)\\)$",
-        "replacement": "SSH 配置 ($1)",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+) asks:$",
-        "replacement": "$1 询问：",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
         "pattern": "^The Antigravity server on the SSH host answered with HTTP (\\S+)\\. Sign in again from Antigravity\\.$",
         "replacement": "SSH 主机上的 Antigravity 服务器返回了 HTTP $1。请从 Antigravity 重新登录。",
         "rawGroups": [
@@ -1756,40 +698,10 @@
         ]
     },
     {
-        "pattern": "^Microphone blocked\\. Allow in (.+)\\.$",
-        "replacement": "麦克风已被阻止。请在 $1 中允许。"
-    },
-    {
-        "pattern": "^Microphone access for (.+) was denied\\. Quit and reopen the app to be asked again\\.$",
-        "replacement": "已拒绝 $1 的麦克风访问权限。请退出并重新打开应用以重新请求权限。"
-    },
-    {
-        "pattern": "^(\\d+) Drafts?$",
-        "replacement": "$1 份草稿"
-    },
-    {
-        "pattern": "^Resume (\\d+) comment drafts?$",
-        "replacement": "恢复 $1 份评论草稿"
-    },
-    {
         "pattern": "^([\\s\\S]+?) \\((\\d+) folders? (?:was|were) cloned before the failure\\)$",
         "replacement": "$1（失败前已克隆 $2 个文件夹）",
         "rawGroups": [
             2
-        ]
-    },
-    {
-        "pattern": "^Sign-ins to (.+?) are kept in the cloud with your account\\. Other credentials stay on this machine\\. Credentials are only sent to the domains listed\\.$",
-        "replacement": "$1 的登录状态会随您的账户保存在云端。其他凭据将保留在本机上。凭据仅会发送至列出的域名。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Sign-ins to (.+?) are kept in the cloud with your account\\. Credentials are only sent to the domains listed\\.$",
-        "replacement": "$1 的登录状态会随您的账户保存在云端。凭据仅会发送至列出的域名。",
-        "rawGroups": [
-            1
         ]
     },
     {
@@ -1835,116 +747,9 @@
         ]
     },
     {
-        "pattern": "^(.+?) (· waiting for the pointer)$",
-        "replacement": "$1 $2",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Error code: (.+)$",
-        "replacement": "错误代码：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+?) reported: (.+)$",
-        "replacement": "$1 报告：$2",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^File: (.+) on (.+)$",
-        "replacement": "文件：$1（位于 $2）",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Not connected to (.+)$",
-        "replacement": "未连接到 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Sign in to your organization for (.+)\\?$",
-        "replacement": "是否为 $1 登录所属组织账号？",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Continue only if you just chose to sign in with your organization in this window\\. (.+) will get access to your organization's Google Cloud account\\.$",
-        "replacement": "仅当您刚才选择在此窗口中使用所属组织账户登录时，才请继续操作。$1 将获权访问您所属组织的 Google Cloud 账户。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Workforce pool: (.+?)\\s+Provider: (.+)$",
-        "replacement": "Workforce 身份池：$1  身份提供商：$2",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Identity provider: (.+)$",
-        "replacement": "身份提供商：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
         "pattern": "^Sign [Ii]n$",
         "replacement": "登录",
         "caseSensitive": true
-    },
-    {
-        "pattern": "^Restarting the Antigravity server on (.+?)(?:\\.{3}|…)$",
-        "replacement": "正在 $1 上重启 Antigravity 服务器...",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Its server on (.+?) stopped, and its agents with it\\.$",
-        "replacement": "它在 $1 上的服务器已停止，其中的 Agent 也随之停止。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Its agents on (.+?) stopped with it\\.$",
-        "replacement": "它在 $1 上的 Agent 也随之停止。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Moving the Antigravity server to (.+?)(?:\\.{3}|…)$",
-        "replacement": "正在将 Antigravity 服务器迁移到 $1...",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+?) didn't answer after this computer woke up\\.$",
-        "replacement": "此电脑唤醒后，$1 未作出响应。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^The Antigravity server on (.+?) has no HTTP port to stop it through\\.$",
-        "replacement": "$1 上的 Antigravity 服务器没有可用于停止它的 HTTP 端口。",
-        "rawGroups": [
-            1
-        ]
     },
     {
         "pattern": "^The Antigravity server on (.+?) refused to stop \\(HTTP (\\S+)\\)\\.$",
@@ -1955,194 +760,8 @@
         ]
     },
     {
-        "pattern": "^Could not confirm that the Antigravity server on (.+?) stopped \\((.+)\\)\\.$",
-        "replacement": "无法确认 $1 上的 Antigravity 服务器是否已停止（$2）。",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Could not confirm that the Antigravity server on (.+?) stopped\\.$",
-        "replacement": "无法确认 $1 上的 Antigravity 服务器是否已停止。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^the answer is over (\\d+) bytes$",
-        "replacement": "响应超过 $1 字节",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^The Antigravity server on (.+?) didn't give this window a sign-in token \\((.+)\\)\\.$",
-        "replacement": "$1 上的 Antigravity 服务器未向此窗口提供登录 Token（$2）。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+?) asked to open a sign-in at (.+?) that can't finish on that host, so it was not opened\\.$",
-        "replacement": "$1 请求打开位于 $2 的登录页面，但该登录无法在该主机上完成，因此未打开。",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^(.+?) asked for an upload it can't need\\.$",
-        "replacement": "$1 请求了其不可能需要的上传操作。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+?) sent a line longer than (\\d+) characters\\.$",
-        "replacement": "$1 发送了超过 $2 个字符的行。",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Antigravity couldn't reach (.+?) to finish signing in\\. Sign in again from Antigravity\\.$",
-        "replacement": "Antigravity 无法连接到 $1 以完成登录。请从 Antigravity 重新登录。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^This sign-in came back from another server than the sign-in page you agreed to, so Antigravity didn't pass it on to (.+)\\.$",
-        "replacement": "此次登录回调来自与您确认的登录页面不同的服务器，因此 Antigravity 未将其传递给 $1。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Antigravity on the SSH host couldn't finish signing in \\(HTTP (\\d+)\\)\\. Sign in again from Antigravity\\.$",
-        "replacement": "该 SSH 主机上的 Antigravity 无法完成登录（HTTP $1）。请从 Antigravity 重新登录。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Antigravity on (.+?) couldn't finish signing in \\(HTTP (\\d+)\\)\\. Sign in again from Antigravity\\.$",
-        "replacement": "$1 上的 Antigravity 无法完成登录（HTTP $2）。请从 Antigravity 重新登录。",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Verification code for (.+)$",
-        "replacement": "$1 的验证码",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Password for (.+)$",
-        "replacement": "$1 的密码",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Current password for (.+)$",
-        "replacement": "$1 的当前密码",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^New password for (.+)$",
-        "replacement": "$1 的新密码",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Confirm new password for (.+)$",
-        "replacement": "确认 $1 的新密码",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Passphrase for (.+)$",
-        "replacement": "$1 的密码短语",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^PIN for (.+)$",
-        "replacement": "$1 的 PIN",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Trust folders in (.+)\\?$",
-        "replacement": "信任 $1 中的文件夹吗？",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Trust (.+)\\?$",
-        "replacement": "信任 $1 吗？",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
         "pattern": "^Trust ([^?]+)$",
         "replacement": "信任 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Connect to (.+?) anyway\\?$",
-        "replacement": "仍要连接到 $1 吗？",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Add (.+?) to ssh-agent\\?$",
-        "replacement": "将 $1 添加到 ssh-agent 吗？",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Question from (.+)$",
-        "replacement": "来自 $1 的询问",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Allow (.+?) to use your microphone\\?$",
-        "replacement": "允许 $1 使用您的麦克风吗？",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^The page in this window comes from (.+?)\\. If you allow it, that host can use this computer's microphone for voice whenever one of its windows is open\\. Antigravity asks again after you quit it\\.$",
-        "replacement": "此窗口中的页面来自 $1。如果您允许，只要其任一窗口处于打开状态，该主机便可使用此电脑的麦克风进行语音交互。退出 Antigravity 后系统会再次向您询问。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Finish this sign-in on (.+?)\\?$",
-        "replacement": "要在 $1 上完成此登录吗？",
         "rawGroups": [
             1
         ]
@@ -2154,36 +773,6 @@
             1,
             2,
             3
-        ]
-    },
-    {
-        "pattern": "^Continue only if you just chose to sign in from the (.+?) window\\. Your browser opens the sign-in page; once you sign in, (.+?) gets access to that account\\.$",
-        "replacement": "仅当您刚才在 $1 窗口中选择了登录时，才请继续操作。您的浏览器将打开登录页面；登录完成后，$2 将获得该账户的访问权限。",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Sign-in page: (.+)$",
-        "replacement": "登录页面：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+?) still runs Antigravity server (.+)\\.$",
-        "replacement": "$1 仍在运行 Antigravity 服务器 $2。",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^(.+?) can't be the SSH config file$",
-        "replacement": "$1 不能作为 SSH 配置文件",
-        "rawGroups": [
-            1
         ]
     },
     {
@@ -2205,366 +794,14 @@
         "replacement": "$1。$2"
     },
     {
-        "pattern": "^(.+?) is running server (.+?); this app is (.+?)\\. Restart the server now\\?$",
-        "replacement": "$1 正在运行服务器 $2；当前应用版本为 $3。是否立即重启服务器？",
-        "rawGroups": [
-            1,
-            2,
-            3
-        ]
-    },
-    {
         "pattern": "^Any (agent or task|agent, task or terminal) still running on it stops\\. The server starts again with this app's version\\.$",
         "replacement": "任何仍在其中运行的 $1都将停止。服务器将使用当前应用版本重新启动。"
-    },
-    {
-        "pattern": "^This window's Antigravity server runs on (.+?), another machine that shares your home directory\\.$",
-        "replacement": "此窗口的 Antigravity 服务器运行在 $1（另一台共享您主目录的计算机）上。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Your Antigravity server runs on (.+?), another machine that shares your home directory\\.$",
-        "replacement": "您的 Antigravity 服务器运行在 $1（另一台共享您主目录的计算机）上。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+?), another machine that shares your home directory, started your Antigravity server\\.$",
-        "replacement": "$1（另一台共享您主目录的计算机）启动了您的 Antigravity 服务器。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+?) reached (.+?) this time\\. Cancel and reconnect to try again for (.+?), or take over to stop the server on (.+?), and its agents, and run it on (.+?) instead\\.$",
-        "replacement": "$1 此次连接到了 $2。您可以取消并重新连接以重试连接到 $3，或者选择接管以停止 $4 上的服务器及其 Agent，并改为在 $5 上运行。",
-        "rawGroups": [
-            1,
-            2,
-            3,
-            4,
-            5
-        ]
-    },
-    {
-        "pattern": "^(.+?) reached (.+?)\\. Take over to stop the server on (.+?), and its agents, and run it on (.+?) instead\\. To keep it running, connect to (.+)\\.$",
-        "replacement": "$1 连接到了 $2。您可以选择接管以停止 $3 上的服务器及其 Agent，并改为在 $4 上运行。若要保持其继续运行，请连接到 $5。",
-        "rawGroups": [
-            1,
-            2,
-            3,
-            4,
-            5
-        ]
-    },
-    {
-        "pattern": "^(.+?) reached (.+?)\\. Take over only if that server no longer runs, for example if (.+?) was shut down or replaced: if it still runs, both servers would write the same files\\. To check, connect to (.+)\\.$",
-        "replacement": "$1 连接到了 $2。仅当该服务器已不再运行时（例如 $3 已关机或被更换）才应选择接管：如果它仍在运行，两台服务器将写入同一批文件。如需检查，请连接到 $4。",
-        "rawGroups": [
-            1,
-            2,
-            3,
-            4
-        ]
-    },
-    {
-        "pattern": "^The SSH config file (.+?) can't be changed by others: it must be yours or root's, and not group- or world-writable\\.$",
-        "replacement": "SSH 配置文件 $1 不能允许其他用户修改：它必须归您或 root 所有，且不可对同组或其他用户开放写入权限。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^The SSH config file must be an absolute path \\(got (.+)\\)\\.$",
-        "replacement": "SSH 配置文件路径必须是绝对路径（实际为 $1）。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^The SSH config file must be on one of this computer's drives \\(got (.+)\\)\\.$",
-        "replacement": "SSH 配置文件必须位于本机的某个磁盘驱动器上（实际为 $1）。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^The SSH config file can't be on a network share \\((.+)\\)\\.$",
-        "replacement": "SSH 配置文件不能位于网络共享路径上（$1）。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^The SSH config file (.+?) is now a link: choose the file again\\.$",
-        "replacement": "SSH 配置文件 $1 现在是一个链接：请重新选择文件。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Missing \"\\]\" after the IPv6 address in \"(.+)\"\\.$",
-        "replacement": "\"$1\" 中的 IPv6 地址后缺少 \"]\"。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Unexpected \"(.+)\" after \"\\]\"\\.$",
-        "replacement": "\"$1\" 不应出现在 \"]\" 之后。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Invalid percent-encoding in the user name \"(.+)\"\\.$",
-        "replacement": "用户名 \"$1\" 中的百分号编码无效。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^The SSH host must not contain (.+)\\.$",
-        "replacement": "SSH 主机名不能包含 $1。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^This folder belongs to the WSL distro \"(.+?)\", but this window is connected to \"(.+?)\"\\.$",
-        "replacement": "此文件夹属于 WSL 发行版 \"$1\"，但当前窗口连接的是 \"$2\"。",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^This location cannot be opened in WSL: (.+)$",
-        "replacement": "无法在 WSL 中打开此位置：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+?) \\(\\+(\\d+) stopped\\)$",
-        "replacement": "$1（另有 $2 个已停止）",
-        "rawGroups": [
-            2
-        ]
-    },
-    {
-        "pattern": "^Agent: (.+?) · (.+?) · stopped$",
-        "replacement": "Agent：$1 · $2 · 已停止",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Agent: (.+?) · (.+?) · paused$",
-        "replacement": "Agent：$1 · $2 · 已暂停",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Agent: (.+?) · (.+?) · starting$",
-        "replacement": "Agent：$1 · $2 · 启动中",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Agent: (.+?) · (.+?) · background$",
-        "replacement": "Agent：$1 · $2 · 后台运行",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Agent: (.+?) · (.+?) · foreground$",
-        "replacement": "Agent：$1 · $2 · 前台运行",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Agent: (.+?) · (.+?) · controlling$",
-        "replacement": "Agent：$1 · $2 · 控制中",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Agent: (.+)$",
-        "replacement": "Agent：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Delete cookies for (.+)$",
-        "replacement": "删除 $1 的 Cookie",
-        "rawGroups": [
-            1
-        ]
     },
     {
         "pattern": "^([A-Za-z]+) cookies for (.+)$",
         "replacement": "$1 $2 的 Cookie",
         "rawGroups": [
             2
-        ]
-    },
-    {
-        "pattern": "^Deleted cookies for (.+)$",
-        "replacement": "已删除 $1 的 Cookie",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(\\d+) cookies?$",
-        "replacement": "$1 个 Cookie",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Add bundle (.+)$",
-        "replacement": "添加捆绑包 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Added (.+?) and installed (\\d+) plugins?\\.$",
-        "replacement": "已添加 $1，并安装了 $2 个插件。",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Added (.+)\\.$",
-        "replacement": "已添加 $1。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Removed (.+)\\.$",
-        "replacement": "已移除 $1。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^This plugin in (.+?) may have looser code review\\. Review its contents before adding the bundle\\.$",
-        "replacement": "$1 中的此插件代码审查可能较宽松。添加捆绑包前请先检查其内容。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^These plugins in (.+?) may have looser code review\\. Review their contents before adding the bundle\\.$",
-        "replacement": "$1 中的这些插件代码审查可能较宽松。添加捆绑包前请先检查其内容。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(\\d+) plugins?, all already installed\\. Adding the bundle installs plugins it gains later\\.$",
-        "replacement": "共 $1 个插件，均已安装。添加捆绑包后，后续新增的插件也会自动安装。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(\\d+) plugins?\\. Adding the bundle installs plugins it gains later\\.$",
-        "replacement": "共 $1 个插件。添加捆绑包后，后续新增的插件也会自动安装。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(\\d+) plugins?\\. Add bundle installs it\\.$",
-        "replacement": "共 $1 个插件。添加捆绑包将安装该插件。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(\\d+) plugins?\\. Add bundle installs all of them\\.$",
-        "replacement": "共 $1 个插件。添加捆绑包将全部安装它们。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(\\d+) plugins?\\. Add bundle installs (\\d+); the ones you already have stay as they are\\.$",
-        "replacement": "共 $1 个插件。添加捆绑包将安装其中的 $2 个；您已安装的插件保持不变。",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^(\\d+) plugins?\\. Disabling or removing the bundle applies only to the ones it installed\\.$",
-        "replacement": "共 $1 个插件。禁用或移除该捆绑包时，仅影响由其安装的插件。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Retrying transcription \\(attempt (\\d+)\\)(?:\\.{3}|…)$",
-        "replacement": "正在重试转录（第 $1 次）...",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Showing latest (\\d+) browser steps$",
-        "replacement": "显示最近 $1 个浏览器步骤",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Browser tools run on (.+?), the SSH host this window is connected to, and Chrome there isn't accepting remote debugging\\. Complete these steps on (.+?), not on this computer:$",
-        "replacement": "浏览器工具运行在此窗口所连的 SSH 主机 $1 上，且该主机上的 Chrome 未开启远程调试。请在 $2 上（而非本机）完成以下步骤：",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Open Google Chrome on (.+)\\.$",
-        "replacement": "在 $1 上打开 Google Chrome。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^If (.+?) is a Cloudtop, open it in$",
-        "replacement": "如果 $1 是 Cloudtop，请在此打开：",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Honors standard VS Code shortcuts without collisions \\(e\\.g\\. (.+)\\)\\.$",
-        "replacement": "遵循标准 VS Code 快捷键而不产生冲突（例如：$1）。",
-        "rawGroups": [
-            1
         ]
     },
     {
@@ -2578,84 +815,11 @@
         ]
     },
     {
-        "pattern": "^Thinking \\((\\d+)s\\)(?:\\.{3}|…)$",
-        "replacement": "正在思考 ($1s)...",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Working · (\\d+)s$",
-        "replacement": "正在执行 · $1s",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Stop (\\d+) items?\\?$",
-        "replacement": "要停止这 $1 项吗？",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(\\d+) items? could not be stopped: (.+)$",
-        "replacement": "$1 项无法停止：$2",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^(\\d+) calls? · (.+)$",
-        "replacement": "$1 次通话 · $2",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Deleted (\\d+) recordings? \\(([^)]+)\\)$",
-        "replacement": "已删除 $1 条录音 ($2)",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
         "pattern": "^This deletes (\\d+) call recordings? \\(([^)]+)\\) from your machine\\. You can't undo this\\.$",
         "replacement": "此操作将从您的设备中删除 $1 条通话录音 ($2)，且无法撤销。",
         "rawGroups": [
             1,
             2
-        ]
-    },
-    {
-        "pattern": "^Hid (.+)$",
-        "replacement": "已隐藏 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Showing (.+) again$",
-        "replacement": "已重新显示 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Hide (.+) from this list$",
-        "replacement": "从此列表中隐藏 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Show (.+) in the list again$",
-        "replacement": "在列表中重新显示 $1",
-        "rawGroups": [
-            1
         ]
     },
     {
@@ -2681,27 +845,6 @@
         ]
     },
     {
-        "pattern": "^Exceeded the customization token budget \\(([^)]+) tokens\\) and was excluded from context\\.$",
-        "replacement": "已超出自定义配置 Token 预算（$1 个 Token），并从上下文中排除。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+?) needs you to sign in before it can be used\\.$",
-        "replacement": "您需要先登录 $1，然后才能使用该功能。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(\\d+) folders in this project could not be loaded because their locations are invalid\\.$",
-        "replacement": "由于路径无效，此项目中的 $1 个文件夹无法加载。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
         "pattern": "^Can[’']t access \"(.+?)\"\\. macOS privacy settings are blocking Antigravity from this location\\. Allow Antigravity in System Settings > Privacy & Security > Files and Folders \\(or Full Disk Access\\)\\.$",
         "replacement": "无法访问“$1”。macOS 隐私设置正在阻止 Antigravity 访问此位置。请在“系统设置 > 隐私与安全性 > 文件与文件夹”（或“完全磁盘访问权限”）中允许 Antigravity。",
         "rawGroups": [
@@ -2723,270 +866,11 @@
         ]
     },
     {
-        "pattern": "^The folder [“\"](.+?)[”\"] does not exist\\. Would you like to create it\\?$",
-        "replacement": "文件夹“$1”不存在。是否立即创建？",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^File exceeds the (\\d+)MB display limit \\((\\d+)MB\\), so it can't be opened or downloaded here\\.$",
-        "replacement": "文件超出了 $1MB 显示限制（当前 $2MB），因此无法在此打开或下载。",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Sign-in failed: (.+)$",
-        "replacement": "登录失败：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^SSH config: (.+)$",
-        "replacement": "SSH 配置：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^You're signing in on (.+?)\\. Your sign-in stays on that machine\\.$",
-        "replacement": "您正在 $1 上登录。您的登录状态仅保留在该设备上。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Remove shortcut (.+?) for (.+)$",
-        "replacement": "移除 $2 的快捷键 $1",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Shortcut (.+?) for (.+)$",
-        "replacement": "$2 的快捷键 $1",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Remove (.+?) from Recent$",
-        "replacement": "从最近记录中移除 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Removed (.+?) from Recent$",
-        "replacement": "已从最近记录中移除 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Couldn't remove (.+?) from Recent$",
-        "replacement": "无法从最近记录中移除 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Could not attach folder \"(.+?)\": (.+)$",
-        "replacement": "无法附加文件夹“$1”：$2",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Could not attach image: (.+)$",
-        "replacement": "无法附加图片：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Could not open folder: (.+)$",
-        "replacement": "无法打开文件夹：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Could not apply the selected permissions: (.+)$",
-        "replacement": "无法应用所选权限：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Could not read (.+)\\.$",
-        "replacement": "无法读取 $1。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Couldn't load apps: (.+)$",
-        "replacement": "无法加载应用：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Couldn't save base branch: (.+)$",
-        "replacement": "无法保存基础分支：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Couldn't switch to (.+?): (.+)$",
-        "replacement": "无法切换到 $1：$2",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Added MCP server \"(.+?)\", but it failed to start: (.+)$",
-        "replacement": "已添加 MCP 服务器“$1”，但启动失败：$2",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Error refreshing MCP servers: (.+)$",
-        "replacement": "刷新 MCP 服务器失败：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Error restarting (.+?): (.+)$",
-        "replacement": "重启 $1 失败：$2",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Error toggling tool: (.+)$",
-        "replacement": "切换工具状态失败：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Error updating agent: (.+)$",
-        "replacement": "更新 Agent 失败：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Review (.+?) before installing$",
-        "replacement": "安装前请先检查 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
         "pattern": "^Skip \\(([^)]+)\\), Skip All \\(([^)]+)\\)$",
         "replacement": "跳过 ($1)，全部跳过 ($2)",
         "rawGroups": [
             1,
             2
-        ]
-    },
-    {
-        "pattern": "^(.+?), setup required$",
-        "replacement": "$1，需要设置",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+?): Connect GitHub$",
-        "replacement": "$1：连接 GitHub",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Using browser · (.+)$",
-        "replacement": "正在使用浏览器 · $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^The preview did not respond on port (\\d+)\\.$",
-        "replacement": "预览未在端口 $1 上响应。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Filter skills and rules: (.+)$",
-        "replacement": "筛选技能与规则：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Go to slide (\\d+)$",
-        "replacement": "转到第 $1 页幻灯片",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^App view for (.+)$",
-        "replacement": "$1 的应用视图",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^New secret for (.+)$",
-        "replacement": "$1 的新密钥",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Secret for (.+)$",
-        "replacement": "$1 的密钥",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Searching as (.+)$",
-        "replacement": "正以 $1 身份搜索",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Auth code for (.+)$",
-        "replacement": "$1 的授权码",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Your Plan: (.+)$",
-        "replacement": "您的订阅方案：$1",
-        "rawGroups": [
-            1
         ]
     },
     {
@@ -2998,20 +882,6 @@
         ]
     },
     {
-        "pattern": "^Open conversation (.+)$",
-        "replacement": "打开对话 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Moved conversation (.+)$",
-        "replacement": "已移动对话 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
         "pattern": "^Answered: ([\\s\\S]+)$",
         "replacement": "已回答：$1",
         "rawGroups": [
@@ -3019,75 +889,8 @@
         ]
     },
     {
-        "pattern": "^Live preview unavailable · (.+)$",
-        "replacement": "实时预览不可用 · $1"
-    },
-    {
-        "pattern": "^Reconnect (.+)$",
-        "replacement": "重新关联 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Disconnect (.+)$",
-        "replacement": "断开关联 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^No messages in last (\\d+) steps — load older$",
-        "replacement": "最近 $1 步内无消息 — 加载更早消息",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^No messages in last (\\d+) steps · Load more$",
-        "replacement": "最近 $1 步内无消息 · 加载更多",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^No messages in last (\\d+) steps, load older$",
-        "replacement": "最近 $1 步内无消息，加载更早消息",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Telemetry is turned off for your account\\. This means (.+?) does not collect any of your prompts, content, or model responses, but will still collect general usage patterns \\(e\\.g\\., feature adoption, active user counts\\)\\.$",
-        "replacement": "您的账户已关闭遥测功能。这意味着 $1 不会收集您的任何 Prompt、内容或模型回复，但仍会收集常规使用模式（例如功能采用情况、活跃用户数）。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
         "pattern": "^(\\d+(?:\\.\\d+)?) seconds$",
         "replacement": "$1 秒",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+?) \\(Default\\)$",
-        "replacement": "$1（默认）",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Open in (.+)$",
-        "replacement": "在 $1 中打开",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Source (\\d+)$",
-        "replacement": "来源 $1",
         "rawGroups": [
             1
         ]
@@ -3102,38 +905,6 @@
     {
         "pattern": "^Resume the conversation to start its workspace again, then start the server on port (\\S+) and retry\\.$",
         "replacement": "请恢复该对话以重新启动其工作区，然后在端口 $1 上启动服务器后重试。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+?)\\. View site information$",
-        "replacement": "$1。查看站点信息"
-    },
-    {
-        "pattern": "^(.+?) download progress$",
-        "replacement": "$1 下载进度",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Show (.+?) in folder$",
-        "replacement": "在文件夹中显示 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+?) could not find the requested page\\.$",
-        "replacement": "$1 找不到所请求的页面。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+?) is currently unable to handle this request\\.$",
-        "replacement": "$1 当前无法处理此请求。",
         "rawGroups": [
             1
         ]
@@ -3159,10 +930,6 @@
         "rawGroups": [
             1
         ]
-    },
-    {
-        "pattern": "^(.+?) \\(disabled by admin\\)$",
-        "replacement": "$1（已被管理员禁用）"
     },
     {
         "pattern": "^Manage ([^.]+?) app settings\\.$",
@@ -3191,27 +958,6 @@
         ]
     },
     {
-        "pattern": "^(\\d+) tools?$",
-        "replacement": "$1 个工具",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Failed to delete recordings: (.+)$",
-        "replacement": "删除录音失败：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Failed to delete \"(.+?)\"$",
-        "replacement": "删除“$1”失败",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
         "pattern": "^Failed to delete ([^:]{1,30}): (.+)$",
         "replacement": "删除$1失败：$2",
         "rawGroups": [
@@ -3223,43 +969,11 @@
         "replacement": "删除$1失败"
     },
     {
-        "pattern": "^Failed to save cloud permission settings: (.+)$",
-        "replacement": "保存云端权限设置失败：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Failed to save project Google3 configuration: (.+)$",
-        "replacement": "保存项目 Google3 配置失败：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
         "pattern": "^Failed to save (project settings|project|settings): (.+)$",
         "replacement": "保存$1失败：$2",
         "rawGroups": [
             2
         ]
-    },
-    {
-        "pattern": "^Failed to save project permissions: (.+)$",
-        "replacement": "保存项目权限失败：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Failed to save \"(.+?)\"$",
-        "replacement": "保存“$1”失败",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+?) \\(experimental\\)$",
-        "replacement": "$1（实验性）"
     },
     {
         "pattern": "^Build with ([^.]+?) Plugins$",
@@ -3269,73 +983,8 @@
         ]
     },
     {
-        "pattern": "^(\\d+) tools? disabled$",
-        "replacement": "已禁用 $1 个工具",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Disable (.+?) tool for (.+)$",
-        "replacement": "为 $2 禁用 $1 工具",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Enable (.+?) tool for (.+)$",
-        "replacement": "为 $2 启用 $1 工具",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^(\\d+) accounts?$",
-        "replacement": "$1 个账户",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Label for (.+)$",
-        "replacement": "$1 的标签",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Authorization code for (.+)$",
-        "replacement": "$1 的授权码",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+?) \\(Remote\\)$",
-        "replacement": "$1（远程）",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Add \\((\\d+)\\)$",
-        "replacement": "添加 ($1)",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
         "pattern": "^Duplicate ([^.!?\\n]{1,30}) name$",
         "replacement": "$1名称重复"
-    },
-    {
-        "pattern": "^Cannot add folder: \"(.+?)\" is not a valid folder location\\.$",
-        "replacement": "无法添加文件夹：“$1”不是有效的文件夹路径。",
-        "rawGroups": [
-            1
-        ]
     },
     {
         "pattern": "^Failed to resolve folder: (.+?) \\(([^)]+)\\)$",
@@ -3350,29 +999,6 @@
         "replacement": "编辑$1名称"
     },
     {
-        "pattern": "^Open (.+?), (.+?)\\. Summarizing call$",
-        "replacement": "打开 $1，$2。正在总结通话",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Connected to (.+)$",
-        "replacement": "已连接到 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(\\d+) lines? added, (\\d+) lines? removed$",
-        "replacement": "新增 $1 行，删除 $2 行",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
         "pattern": "^Couldn't ([a-zA-Z]{2,20}) conversation$",
         "replacement": "无法$1对话"
     },
@@ -3381,74 +1007,16 @@
         "replacement": "$1对话失败"
     },
     {
-        "pattern": "^Failed to unarchive project: (.+)$",
-        "replacement": "取消归档项目失败：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Failed to select workspace: (.+)$",
-        "replacement": "选择工作区失败：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
         "pattern": "^Failed to archive ([^.!?\\n]{1,40})$",
         "replacement": "归档$1失败"
-    },
-    {
-        "pattern": "^Failed to create (.+?) project$",
-        "replacement": "创建$1项目失败"
     },
     {
         "pattern": "^Failed to create ([^.!?\\n]{1,30})$",
         "replacement": "创建$1失败"
     },
     {
-        "pattern": "^Conversation (.+)$",
-        "replacement": "对话 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Image (\\d+)$",
-        "replacement": "图片 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Line (\\d+) → (\\d+)$",
-        "replacement": "第 $1 → $2 行",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
         "pattern": "^Relaunch ([^.]+?) to finish Screen Recording\\.$",
         "replacement": "重新启动 $1 以完成屏幕录制设置。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Error while (.+)$",
-        "replacement": "$1时出错"
-    },
-    {
-        "pattern": "^View Diff for (.+)$",
-        "replacement": "查看 $1 的 Diff",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(\\d+) comments?$",
-        "replacement": "$1 条评论",
         "rawGroups": [
             1
         ]
@@ -3461,47 +1029,8 @@
         ]
     },
     {
-        "pattern": "^Message from (.+)$",
-        "replacement": "来自 $1 的消息"
-    },
-    {
-        "pattern": "^Open URL in system browser: (.+)$",
-        "replacement": "在系统浏览器中打开 URL：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Waiting for command completion \\(up to (\\d+) seconds?\\)$",
-        "replacement": "正在等待命令完成（最多 $1 秒）",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
         "pattern": "^Chunk (\\d+(?:/\\d+)?)$",
         "replacement": "分块 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^\\((\\d+) steps?\\)$",
-        "replacement": "($1 步)",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Cost summary: (.+)$",
-        "replacement": "费用摘要：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Review permissions for (.+)$",
-        "replacement": "检查 $1 的权限",
         "rawGroups": [
             1
         ]
@@ -3512,87 +1041,6 @@
         "rawGroups": [
             1
         ]
-    },
-    {
-        "pattern": "^Enabled \"(.+?)\"\\.$",
-        "replacement": "已启用“$1”。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Started \"(.+?)\"\\.$",
-        "replacement": "已启动“$1”。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Failed to start \"(.+?)\"\\.$",
-        "replacement": "启动“$1”失败。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Restarted \"(.+?)\"\\.$",
-        "replacement": "已重启“$1”。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Failed to update \"(.+?)\"$",
-        "replacement": "更新“$1”失败",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Showing first (\\d+) references?$",
-        "replacement": "显示前 $1 条引用",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Unfold lines (\\d+)-(\\d+)$",
-        "replacement": "展开第 $1-$2 行",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Fold lines (\\d+)-(\\d+)$",
-        "replacement": "折叠第 $1-$2 行",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Edit comment: (.+)$",
-        "replacement": "编辑评论：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Plan, (\\d+) of (\\d+) steps? done$",
-        "replacement": "计划，已完成 $1 / $2 步",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^(.+?)\\. Hide plan$",
-        "replacement": "$1。隐藏计划"
-    },
-    {
-        "pattern": "^(.+?)\\. Show plan$",
-        "replacement": "$1。显示计划"
     },
     {
         "pattern": "^Submit \\(([^)]+)\\)$",
@@ -3616,109 +1064,8 @@
         ]
     },
     {
-        "pattern": "^(\\d+) files? changed$",
-        "replacement": "已更改 $1 个文件",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Open Subagent: (.+)$",
-        "replacement": "打开子 Agent：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Install folder \"(.+?)\" is already in use$",
-        "replacement": "安装文件夹“$1”已被占用",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Configure (.+?), values missing$",
-        "replacement": "配置 $1（缺少参数值）",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Configure global network secrets and environment variables for your (.+?) environments\\.$",
-        "replacement": "为您的$1环境配置全局网络密钥和环境变量。"
-    },
-    {
-        "pattern": "^Configure global network secrets for your (.+?) environments\\.$",
-        "replacement": "为您的$1环境配置全局网络密钥。"
-    },
-    {
-        "pattern": "^Configure what the agent can do in local and (.+?) conversations\\.$",
-        "replacement": "配置 Agent 在本地和$1对话中可执行的操作。"
-    },
-    {
-        "pattern": "^Configure (.+)$",
-        "replacement": "配置 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^The (.+?) MCP server requires configuration parameters before it can be started\\.$",
-        "replacement": "$1 MCP 服务器需要配置参数后才能启动。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Loading (.+?)(?:\\.\\.\\.|…)$",
-        "replacement": "正在加载 $1...",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
         "pattern": "^No ([^.!?\\n]{1,30}) found for$",
         "replacement": "未找到匹配的$1："
-    },
-    {
-        "pattern": "^Fix with Agent: (.+)$",
-        "replacement": "使用 Agent 修复：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^More actions for (.+)$",
-        "replacement": "$1 的更多操作",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Rule (\\d+)$",
-        "replacement": "规则 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+?), error$",
-        "replacement": "$1，错误"
-    },
-    {
-        "pattern": "^(\\d+) / (\\d+) rows?$",
-        "replacement": "$1 / $2 行",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^(\\d+) rows?$",
-        "replacement": "$1 行",
-        "rawGroups": [
-            1
-        ]
     },
     {
         "pattern": "^Disable Word Wrap \\(([^)]+)\\)$",
@@ -3735,33 +1082,12 @@
         ]
     },
     {
-        "pattern": "^Preview unavailable — (.+)$",
-        "replacement": "预览不可用 — $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Move to Group: (.+)$",
-        "replacement": "移动到分组：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
         "pattern": "^Unpin ([^.!?\\n]{1,30})$",
-        "replacement": "取消固定$1"
+        "replacement": "取消置顶$1"
     },
     {
         "pattern": "^Pin Entire ([^.!?\\n]{1,30})$",
-        "replacement": "固定整个$1"
-    },
-    {
-        "pattern": "^No matching languages for \"(.+)\"$",
-        "replacement": "没有匹配“$1”的语言",
-        "rawGroups": [
-            1
-        ]
+        "replacement": "置顶整个$1"
     },
     {
         "pattern": "^No matching ([^.!?\\n]{1,30})$",
@@ -3770,28 +1096,6 @@
     {
         "pattern": "^No (remote|personal|team|local) (.+)$",
         "replacement": "暂无$1$2"
-    },
-    {
-        "pattern": "^Remove context from (.+)$",
-        "replacement": "从 $1 移除上下文",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Question (\\d+) of (\\d+)$",
-        "replacement": "问题 $1 / $2",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Compare responses from (\\d+) models side-by-side to find the best result\\.$",
-        "replacement": "并排对比 $1 个模型的回复，以选出最佳结果。",
-        "rawGroups": [
-            1
-        ]
     },
     {
         "pattern": "^No connectors match [“\"]([^”\"]*)[”\"]$",
@@ -3816,34 +1120,6 @@
         ]
     },
     {
-        "pattern": "^Environment: (.+)$",
-        "replacement": "环境：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+?)\\. Switch microphone\\.$",
-        "replacement": "$1。切换麦克风。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+?)\\. Switch mic$",
-        "replacement": "$1。切换麦克风",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Send now: (.+)$",
-        "replacement": "立即发送：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
         "pattern": "^Welcome to ([^.!?\\n]+)!$",
         "replacement": "欢迎使用 $1！",
         "rawGroups": [
@@ -3858,95 +1134,12 @@
         ]
     },
     {
-        "pattern": "^Deleted \"(.+?)\"\\.$",
-        "replacement": "已删除“$1”。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Run (.+?) now$",
-        "replacement": "立即运行 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Blocked: (.+)$",
-        "replacement": "已阻止：$1"
-    },
-    {
-        "pattern": "^Details for (.+)$",
-        "replacement": "$1 详情",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
         "pattern": "^Opens the New Conversation screen for this ([^.!?\\n]{1,30})$",
         "replacement": "打开此$1的新建对话界面"
     },
     {
-        "pattern": "^You have (\\d+) conversations? in progress\\. Updating will interrupt them, and they will automatically resume once the update completes\\.$",
-        "replacement": "您有 $1 个正在进行的对话。更新将暂时中断这些对话，并在更新完成后自动恢复。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
         "pattern": "^Switch environment \\(([^)]+)\\)$",
         "replacement": "切换环境 ($1)",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+?), showing (\\d+) of (\\d+)$",
-        "replacement": "$1，显示第 $2 / $3 项",
-        "rawGroups": [
-            2,
-            3
-        ]
-    },
-    {
-        "pattern": "^Turn (\\d+)$",
-        "replacement": "第 $1 轮",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Go to turn (\\d+) of (\\d+)$",
-        "replacement": "转到第 $1 / $2 轮",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Select model with (.+)$",
-        "replacement": "按 $1 选择模型",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Error: (.+)$",
-        "replacement": "错误：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^More options for (.+)$",
-        "replacement": "$1 的更多选项",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(\\d+) days?$",
-        "replacement": "$1 天",
         "rawGroups": [
             1
         ]
@@ -3960,65 +1153,12 @@
         "replacement": "$1已删除"
     },
     {
-        "pattern": "^Search Google for \"(.+?)\"$",
-        "replacement": "在 Google 上搜索“$1”",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Keep: (.+)$",
-        "replacement": "保留：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+?) \\(unavailable\\)$",
-        "replacement": "$1（不可用）",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+?) \\(latest\\)$",
-        "replacement": "$1（最新）",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+?) CEL values$",
-        "replacement": "$1 CEL 值",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
         "pattern": "^Up ((?:\\d+\\s*[dhms]\\s*)+|<\\s*1[ms])$",
         "replacement": "已运行 $1"
     },
     {
         "pattern": "^Enter ([^.!?\\n]{1,30}) name(?:\\.\\.\\.|…)$",
         "replacement": "输入$1名称..."
-    },
-    {
-        "pattern": "^Bar (\\d+)$",
-        "replacement": "柱状系列 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Line (\\d+)$",
-        "replacement": "折线系列 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+?) color picker$",
-        "replacement": "$1 颜色选择器"
     },
     {
         "pattern": "^Low contrast ratio \\(([^)]+)\\)\\. Text may be hard to read\\.$",
@@ -4028,101 +1168,8 @@
         ]
     },
     {
-        "pattern": "^Scroll to: (.+?) on page (\\d+)$",
-        "replacement": "滚动至第 $2 页的 $1",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Page (\\d+) failed to load$",
-        "replacement": "第 $1 页加载失败",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Go to page (\\d+)$",
-        "replacement": "转到第 $1 页",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
         "pattern": "^([^.!?\\n]{1,40}) failed$",
         "replacement": "$1失败"
-    },
-    {
-        "pattern": "^(.+?)\\. This commit is already pushed; amending will require a force push\\.$",
-        "replacement": "$1。此提交已推送；修订需要强制推送。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Remove (.+?) from list$",
-        "replacement": "从列表中移除 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Move (.+) earlier$",
-        "replacement": "将 $1 向前移动"
-    },
-    {
-        "pattern": "^Move (.+) later$",
-        "replacement": "将 $1 向后移动"
-    },
-    {
-        "pattern": "^Revoke: (.+)$",
-        "replacement": "撤销：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Revoke all: (.+)$",
-        "replacement": "全部撤销：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^All (\\d+) will be revoked\\. The plugin will ask before doing this again\\.$",
-        "replacement": "将撤销全部 $1 项。下次执行此类操作前，插件会重新询问您。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(\\d+) waiting on you$",
-        "replacement": "$1 项等待您处理",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Dismiss: (.+)$",
-        "replacement": "忽略：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Applied (.+)$",
-        "replacement": "已应用 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Apply (.+)$",
-        "replacement": "应用 $1",
-        "rawGroups": [
-            1
-        ]
     },
     {
         "pattern": "^New ([^.!?\\n]{1,30})(?:\\.{3}|…)$",
@@ -4159,159 +1206,6 @@
         "replacement": "要将此对话从所属$1中移除吗？"
     },
     {
-        "pattern": "^Move this conversation to \"(.+?)\"\\?$",
-        "replacement": "要将此对话移动到“$1”吗？",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+?) \\(incompatible with current filter\\)$",
-        "replacement": "$1（与当前筛选条件不兼容）",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+?) \\(excluded by current filter\\)$",
-        "replacement": "$1（已被当前筛选条件排除）",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Show in Sidebar \\((\\d+)/(\\d+)\\)$",
-        "replacement": "在侧边栏中显示 ($1/$2)",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Uploading (.+?)(?:\\.{3}|…)$",
-        "replacement": "正在上传 $1...",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Uploading (.+)$",
-        "replacement": "正在上传 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Retry uploading (.+)$",
-        "replacement": "重试上传 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Upload failed for (.+)$",
-        "replacement": "$1 上传失败",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Project: (.+)$",
-        "replacement": "项目：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Plugin: (.+)$",
-        "replacement": "插件：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Copied link to (.+)$",
-        "replacement": "已复制指向 $1 的链接",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Copy link to (.+)$",
-        "replacement": "复制指向 $1 的链接",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(\\d+) replies$",
-        "replacement": "$1 条回复",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Reply in thread to (.+)$",
-        "replacement": "在话题中回复 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Thread: (.+)$",
-        "replacement": "话题：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Couldn't load plugin configuration: (.+)$",
-        "replacement": "无法加载插件配置：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+?) \\(Disabled\\)$",
-        "replacement": "$1（已禁用）",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Create plugin, (.+)$",
-        "replacement": "创建插件，$1"
-    },
-    {
-        "pattern": "^View (.+?) full screen$",
-        "replacement": "全屏查看 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Permission: (.+)$",
-        "replacement": "权限：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(\\d+) of (\\d+) steps? done$",
-        "replacement": "已完成 $1 / $2 步",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^· \\+(\\d+) more$",
-        "replacement": "· 另有 $1 项",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
         "pattern": "^(\\d+) agents? (?:is|are) working quietly in the background\\. Anything that needs your input will show up here\\.$",
         "replacement": "$1 个 Agent 正在后台静默运行。任何需要您输入的内容都会显示在此处。",
         "rawGroups": [
@@ -4319,29 +1213,8 @@
         ]
     },
     {
-        "pattern": "^(\\d+) needing your input$",
-        "replacement": "$1 项需要您的输入",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+?) — restore split view$",
-        "replacement": "$1 — 恢复分屏视图",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
         "pattern": "^(\\d+\\+?) match(?:es)?$",
         "replacement": "$1 条匹配",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^No settings match (.+)$",
-        "replacement": "没有设置匹配 $1",
         "rawGroups": [
             1
         ]
@@ -4399,13 +1272,6 @@
         ]
     },
     {
-        "pattern": "^Retry loading (.+?) configuration$",
-        "replacement": "重试加载 $1 配置",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
         "pattern": "^Environment paused\\. Click to resume it and load the (?:image)\\.$",
         "replacement": "环境已暂停。点击以恢复并加载该图片。"
     },
@@ -4414,169 +1280,12 @@
         "replacement": "环境已暂停。点击以恢复并加载该视频。"
     },
     {
-        "pattern": "^Delete side question: (.+)$",
-        "replacement": "删除旁支问题：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Connect GitHub: (.+)$",
-        "replacement": "连接 GitHub：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Comment on page (\\d+)$",
-        "replacement": "第 $1 页上的评论",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Search match on page (\\d+)$",
-        "replacement": "第 $1 页上的搜索匹配项",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Bounding box on page (\\d+)$",
-        "replacement": "第 $1 页上的边界框",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+?) annotation on page (\\d+)$",
-        "replacement": "第 $2 页上的 $1 批注",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Select Sidebar Item (\\d+)$",
-        "replacement": "选择侧边栏第 $1 项",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Show (.+?) more \\((.+?) remaining\\)$",
-        "replacement": "显示另外 $1 项（剩余 $2 项）",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
         "pattern": "^Show ([^.!?\\n]{1,30})$",
         "replacement": "显示 $1"
     },
     {
-        "pattern": "^and (\\d+) others?$",
-        "replacement": "以及其他 $1 人"
-    },
-    {
-        "pattern": "^(\\d+) others?$",
-        "replacement": "其他 $1 人"
-    },
-    {
         "pattern": "^(\\d+) (?:person|people)$",
         "replacement": "$1 人"
-    },
-    {
-        "pattern": "^React with (.+)$",
-        "replacement": "使用 $1 回应",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+?) reacted with (.+)$",
-        "replacement": "$1 使用 $2 做出了回应",
-        "rawGroups": [
-            1,
-            2
-        ]
-    },
-    {
-        "pattern": "^Couldn't load (.+?) title$",
-        "replacement": "无法加载 $1 标题",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^You don't have access to this (.+?), so its title couldn't be added\\.$",
-        "replacement": "您无权访问此 $1，因此无法添加其标题。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Timed out fetching the (.+?)'s title\\.$",
-        "replacement": "获取此 $1 的标题超时。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Couldn't fetch the (.+?)'s title\\.$",
-        "replacement": "无法获取此 $1 的标题。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Edit (.+?) in chat$",
-        "replacement": "在对话中编辑 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Add & apply (.+)$",
-        "replacement": "添加并应用 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Enable & apply (.+)$",
-        "replacement": "启用并应用 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Retry loading sign-in for (.+)$",
-        "replacement": "重试加载 $1 的登录信息",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+?) that may offload routine steps to (.+?)\\. Same (.+?)-level quality, fewer tokens used\\.$",
-        "replacement": "由 $1 主导，可将常规步骤分流至 $2，保持同等 $3 级质量，Token 消耗更少。",
-        "rawGroups": [
-            1,
-            2,
-            3
-        ]
-    },
-    {
-        "pattern": "^(.+?) is offline$",
-        "replacement": "$1 已离线",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^The (.+?) workspace is not running$",
-        "replacement": "$1工作区未运行"
     },
     {
         "pattern": "^No server is listening on port (\\S+) inside the (.+?) workspace\\. Start it, or ask the agent to, then retry\\.$",
@@ -4590,33 +1299,8 @@
         "replacement": "位置：$1"
     },
     {
-        "pattern": "^Permanently delete your (.+?) conversations, projects, scheduled tasks, connected plugins and settings\\. Data in the desktop app and your Google account are not affected\\.$",
-        "replacement": "永久删除您的$1对话、项目、定时任务、已关联插件与设置。桌面端应用和 Google 账户中的数据不受影响。"
-    },
-    {
-        "pattern": "^Permission for (.+)$",
-        "replacement": "$1 的权限",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
         "pattern": "^Chrome:\\s*(.+)$",
         "replacement": "Chrome：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Changes take effect after restarting (.+)\\.$",
-        "replacement": "更改将在重启 $1 后生效。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Saved Gemini API key ending in (.+)$",
-        "replacement": "已保存尾号为 $1 的 Gemini API 密钥",
         "rawGroups": [
             1
         ]
@@ -4637,40 +1321,8 @@
         ]
     },
     {
-        "pattern": "^Controls permissions for (.+?) conversations\\.$",
-        "replacement": "控制$1对话的权限。"
-    },
-    {
-        "pattern": "^Untrust (.+)$",
-        "replacement": "取消信任 $1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
         "pattern": "^Failed:\\s*(.+)$",
         "replacement": "失败：$1",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Relaunch (.+?) for (.+)$",
-        "replacement": "重新启动 $1 以启用$2",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Always allow (.+?) \\(still asks before deleting or sending\\)$",
-        "replacement": "始终允许 $1（删除或发送前仍会询问）",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Never allow (.+)$",
-        "replacement": "永不允许 $1",
         "rawGroups": [
             1
         ]
@@ -4683,30 +1335,11 @@
         ]
     },
     {
-        "pattern": "^Verified by (.+)$",
-        "replacement": "已由 $1 验证",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
         "pattern": "^([<>]?\\d[\\d.,KMBkmb+]*)\\s+users?$",
         "replacement": "$1 位用户",
         "rawGroups": [
             1
         ]
-    },
-    {
-        "pattern": "^Your connection expired\\. Enter your (.+?) to reconnect\\.$",
-        "replacement": "您的连接已过期。请输入您的 $1 以重新连接。"
-    },
-    {
-        "pattern": "^Enter your (.+?) to connect an account\\.$",
-        "replacement": "请输入您的 $1 以关联账户。"
-    },
-    {
-        "pattern": "^Enter your (.+?) to continue to OAuth sign-in\\.$",
-        "replacement": "请输入您的 $1 以继续 OAuth 登录。"
     },
     {
         "pattern": "^(.+?),\\s*Offline$",
@@ -4716,115 +1349,8 @@
         ]
     },
     {
-        "pattern": "^Clone from (.+)$",
-        "replacement": "从$1克隆"
-    },
-    {
-        "pattern": "^Context window about (\\d+)% full, compacted since the last response$",
-        "replacement": "上下文窗口约已使用 $1%，自上次回复以来已压缩",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(\\d+)% of the context window used$",
-        "replacement": "上下文窗口已使用 $1%",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Upload (.+?) to Remote$",
-        "replacement": "将 $1 上传至远程",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Upload all local \\((\\d+)\\)$",
-        "replacement": "上传全部本地技能 ($1)",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Connect an account for (.+?) so the agent can run automations while you're offline\\.$",
-        "replacement": "为 $1 关联账户，以便 Agent 在您离线时运行自动化任务。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Live tab of (.+)$",
-        "replacement": "$1 的实时标签页",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Keyboard input for (.+)$",
-        "replacement": "$1 的键盘输入",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+?) waits while you use its tab; other agents keep working\\. Select Done to hand the tab back\\.$",
-        "replacement": "您使用此标签页期间，$1 将暂停等待；其他 Agent 继续工作。选择“完成”可将标签页交还给它。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(.+?) has stopped; other agents keep working\\. The tab is yours until you select Done\\.$",
-        "replacement": "$1 已停止；其他 Agent 继续工作。在选择“完成”之前，此标签页归您控制。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(\\d+) banked resets$",
-        "replacement": "$1 次备存重置",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Use banked reset \\((\\d+) left\\)$",
-        "replacement": "使用备存重置（剩余 $1 次）",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^(\\d+) banked resets? available$",
-        "replacement": "有 $1 次备存重置可用",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^No cookies found for (.+?) in Chrome\\.$",
-        "replacement": "在 Chrome 中未找到 $1 的 Cookie。",
-        "rawGroups": [
-            1
-        ]
-    },
-    {
-        "pattern": "^Delete all (.+?) data\\?$",
-        "replacement": "删除所有$1 数据？"
-    },
-    {
-        "pattern": "^Delete all (.+?) data$",
-        "replacement": "删除所有$1 数据"
-    },
-    {
         "pattern": "^(.+? Agents) Data$",
         "replacement": "$1 数据"
-    },
-    {
-        "pattern": "^Messaging subagents isn't supported in (.+?) conversations yet\\.$",
-        "replacement": "$1对话暂不支持向子 Agent 发送消息。"
     },
     {
         "pattern": "^Project ID:\\s*(.+)$",
@@ -4838,7 +1364,176 @@
         "replacement": "搜索$1..."
     },
     {
-        "pattern": "^Your (.+?) setting$",
-        "replacement": "您的$1设置"
+        "pattern": "^Agents created by (.+?) run in a dedicated (project|workspace) with its own permissions, which you can change anytime in the (project|workspace) settings page\\. On top of those defaults, (.+?) requests the access below\\.$",
+        "replacement": "由 $1 创建的 Agent 将在专属$2中运行并拥有独立权限，您可随时在$3设置页面中更改权限。除这些默认权限外，$4 还请求以下访问权限。",
+        "rawGroups": [
+            1,
+            4
+        ]
+    },
+    {
+        "pattern": "^Agents created by (.+?) run in a dedicated (project|workspace) with its own permissions, which you can change anytime in the (project|workspace) settings page\\.$",
+        "replacement": "由 $1 创建的 Agent 将在专属$2中运行并拥有独立权限，您可随时在$3设置页面中更改权限。",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Could not send to (?!selected thread)(.+?): (.+)$",
+        "replacement": "无法发送到 $1：$2",
+        "rawGroups": [
+            1,
+            2
+        ]
+    },
+    {
+        "pattern": "^Could not send to (?!selected thread)(.+)$",
+        "replacement": "无法发送到 $1",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Could not load ([^:]+): (.+)$",
+        "replacement": "无法加载 $1：$2",
+        "rawGroups": [
+            1,
+            2
+        ]
+    },
+    {
+        "pattern": "^(.+?) may have looser code review\\. Review (?:its|their) contents before adding the bundle\\.$",
+        "replacement": "$1 的代码审查可能较为宽松。添加捆绑包前请仔细检查其内容。",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^This (plugin|skill)'s source is in (.+?), which can have looser review standards than standard Google code\\. Review its contents before installing\\.$",
+        "replacement": "此$1的来源位于 $2，其审查标准可能低于 Google 标准代码。安装前请仔细检查其内容。",
+        "rawGroups": [
+            2
+        ]
+    },
+    {
+        "pattern": "^Redeemed (.+?)! (.+?) (?:is|are) back to 100%\\.$",
+        "replacement": "已兑换 $1！$2 已恢复至 100%。",
+        "safeGroups": [
+            1,
+            2
+        ]
+    },
+    {
+        "pattern": "^Open ([^.!?\n]{1,40}) panel$",
+        "replacement": "打开 $1 面板",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^(\\d+)px horizontally,\\s*(\\d+)px vertically$",
+        "replacement": "水平 $1px，垂直 $2px",
+        "rawGroups": [
+            1,
+            2
+        ]
+    },
+    {
+        "pattern": "^Download ((?:[^\\s/\\\\][^/\\\\!?\\n]{0,120}\\.[a-zA-Z0-9]{1,10}|(?!(?:the|a|an|this|that|these|those|all|more|now|here|free|latest|new|to|for|from|in|on|at|by|with)$)[^\\s.,;!?/\\\\]{1,60}))$",
+        "replacement": "下载 $1",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^From (?!workflow\\b|Event\\b|the\\b|a\\b|an\\b|this\\b|that\\b|these\\b|those\\b|your\\b|my\\b|our\\b|their\\b|its\\b|here\\b|there\\b|now\\b|above\\b|below\\b|scratch\\b|within\\b|outside\\b)([^.,;!?\\n]{1,60})$",
+        "replacement": "来自 $1",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Invalid embed: (.*)$",
+        "replacement": "无效的嵌入内容：$1",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Loading older messages(?:\\.{3}|…),\\s*showing\\s+(\\d+)\\s+of\\s+(\\d+)$",
+        "replacement": "正在加载历史消息...，当前显示 $1 / $2 条",
+        "rawGroups": [
+            1,
+            2
+        ]
+    },
+    {
+        "pattern": "^Organization: (.*)$",
+        "replacement": "组织：$1",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Searching older messages(?:\\.{3}|…),\\s*showing\\s+(\\d+)\\s+of\\s+(\\d+)$",
+        "replacement": "正在搜索历史消息...，当前显示 $1 / $2 条",
+        "rawGroups": [
+            1,
+            2
+        ]
+    },
+    {
+        "pattern": "^When (?!toggled on\\b|you\\b|the\\b|this\\b|that\\b|these\\b|those\\b|using\\b|working\\b|enabled\\b|disabled\\b|running\\b|it\\b|should\\b|something\\b|called\\b)([a-z][^.,;!?\\n]{1,50})$",
+        "replacement": "触发条件：$1",
+        "caseSensitive": true,
+        "safeGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^\\[([^\\]]+)\\] User: (.+)$",
+        "replacement": "[$1] 用户：$2",
+        "rawGroups": [
+            1,
+            2
+        ]
+    },
+    {
+        "pattern": "^Before ([^.!?\\n]+\\.(?:png|jpe?g|gif|webp|svg|bmp|ico|avif|tiff?))$",
+        "replacement": "变更前：$1",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^After ([^.!?\\n]+\\.(?:png|jpe?g|gif|webp|svg|bmp|ico|avif|tiff?))$",
+        "replacement": "变更后：$1",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Using (?!default\\b|the\\b|a\\b|an\\b|this\\b|that\\b|your\\b|our\\b|my\\b|its\\b|their\\b|cached\\b|local\\b|remote\\b|custom\\b|standard\\b|legacy\\b|existing\\b|current\\b|previous\\b|new\\b|old\\b|other\\b|another\\b|all\\b|any\\b|some\\b|no\\b|not\\b|browser\\b|computer\\b|system\\b)([A-Z0-9][^\\n.!?]{1,80})\\.$",
+        "replacement": "正在使用 $1。",
+        "caseSensitive": true,
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Using (?!default\\b|the\\b|a\\b|an\\b|this\\b|that\\b|your\\b|our\\b|my\\b|its\\b|their\\b|cached\\b|local\\b|remote\\b|custom\\b|standard\\b|legacy\\b|existing\\b|current\\b|previous\\b|new\\b|old\\b|other\\b|another\\b|all\\b|any\\b|some\\b|no\\b|not\\b|browser\\b|computer\\b|system\\b)([A-Z0-9][^\\n.!?]{1,80})$",
+        "replacement": "正在使用 $1",
+        "caseSensitive": true,
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Use (?!a\\b|an\\b|the\\b|this\\b|that\\b|these\\b|those\\b|your\\b|our\\b|my\\b|its\\b|their\\b|to\\b|for\\b|with\\b|default\\b|custom\\b|local\\b|full\\b|each\\b|any\\b|all\\b|some\\b|other\\b|another\\b|one\\b|only\\b)((?:[A-Z][A-Za-z0-9.&'+-]*|i[A-Z][A-Za-z0-9.&'+-]*|macOS)(?: (?:[A-Z0-9][A-Za-z0-9.&'+-]*|of|for|and|&)){0,3})$",
+        "replacement": "使用 $1",
+        "caseSensitive": true,
+        "rawGroups": [
+            1
+        ]
     }
 ]

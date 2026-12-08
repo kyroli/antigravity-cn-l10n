@@ -1,16 +1,18 @@
 const fs = require('fs');
 const path = require('path');
+const childProcess = require('child_process');
 const asar = require('./src/asar');
 const utils = require('./src/utils');
+const updater = require('./src/updater');
 const unpacker = require('./src/inspector/unpacker');
 const extractor = require('./src/inspector/extractor');
 const auditor = require('./src/inspector/auditor');
 const patcher = require('./src/patcher');
-const bundleRewriter = require('./src/runtime/bundleRewriter');
 const { createTranslator } = require('./src/runtime/translator');
-const { compileSlotFragmentEntries } = require('./src/fragmentCompiler');
+const { compileSlotFragmentEntries } = require('./src/templateCompiler');
 
 const SNAPSHOT_DIR = path.join(__dirname, '_inspect_app');
+const SNAPSHOT_LS_ASSETS_DIR = path.join(SNAPSHOT_DIR, 'ls_assets');
 const SNAPSHOT_LS_ASSETS = path.join(SNAPSHOT_DIR, 'ls_assets_combined.txt');
 const SNAPSHOT_MCP = path.join(SNAPSHOT_DIR, 'mcp_marketplace_snapshot.json');
 const SNAPSHOT_BUILTIN_SKILLS = path.join(SNAPSHOT_DIR, 'builtin_skills_snapshot.json');
@@ -100,6 +102,77 @@ const readJsonSafe = (fp, fallback) => {
     }
 };
 
+function formatContextSnippet(code, start, end, radius = 48) {
+    if (!code || typeof start !== 'number' || typeof end !== 'number' || start < 0 || end < start) return '';
+    const left = Math.max(0, start - radius);
+    const right = Math.min(code.length, end + radius);
+    const body = code.slice(left, right).replace(/\s+/g, ' ').trim();
+    if (!body) return '';
+    return `${left > 0 ? '...' : ''}${body}${right < code.length ? '...' : ''}`;
+}
+
+function findStringContextSnippet(str, sources, newFilesMap, mainJs) {
+    if (!str) return '';
+    const probes = [
+        JSON.stringify(str),
+        `'${str.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`,
+        str
+    ];
+    const searchCode = code => {
+        if (!code) return '';
+        for (const probe of probes) {
+            const idx = code.indexOf(probe);
+            if (idx !== -1) return formatContextSnippet(code, idx, idx + probe.length);
+        }
+        return '';
+    };
+    for (const src of sources || []) {
+        const m = src.match(/:\s*([^\s,]+\.m?js)$/);
+        if (m && newFilesMap && newFilesMap.has(m[1])) {
+            const hit = searchCode(newFilesMap.get(m[1]));
+            if (hit) return hit;
+        }
+    }
+    return searchCode(mainJs);
+}
+
+function checkManifestSync() {
+    const manifestPath = path.join(__dirname, 'manifest.json');
+    const diskManifest = readJsonSafe(manifestPath, null);
+    const expectedManifest = updater.buildManifest();
+    const inSync = Boolean(diskManifest && JSON.stringify(diskManifest) === JSON.stringify(expectedManifest));
+    return {
+        inSync,
+        diskRev: diskManifest?.revision || '缺失',
+        expectedRev: expectedManifest.revision
+    };
+}
+
+function runRegressionTests() {
+    const testDir = path.join(__dirname, 'test');
+    if (!fs.existsSync(testDir)) return;
+    const t0 = performance.now();
+    const res = childProcess.spawnSync(
+        process.execPath,
+        ['--test', 'test/**/*.test.js'],
+        { cwd: __dirname, encoding: 'utf8' }
+    );
+    const elapsedMs = (performance.now() - t0).toFixed(0);
+    if (res.error) {
+        throw new Error(`回归单测启动失败: ${res.error.message}`);
+    }
+    const combined = `${res.stdout || ''}\n${res.stderr || ''}`;
+    if (res.status !== 0) {
+        if (res.stdout) process.stdout.write(res.stdout);
+        if (res.stderr) process.stderr.write(res.stderr);
+        throw new Error(`回归单测未通过 (exit=${res.status})`);
+    }
+    const passMatch = combined.match(/(?:^|\n)[ℹ#]\s*pass\s+(\d+)/);
+    const totalMatch = combined.match(/(?:^|\n)[ℹ#]\s*tests\s+(\d+)/);
+    const summary = passMatch && totalMatch ? `${passMatch[1]}/${totalMatch[1]}` : '全部';
+    console.log(`  [√] 回归单测通过 (${summary} 用例, ${elapsedMs} ms)`);
+}
+
 function assertRegex(pattern, label) {
     if (typeof pattern !== 'string' || pattern.length === 0) {
         throw new Error(`${label} 缺少有效正则`);
@@ -127,11 +200,13 @@ function validateConfigPatterns(config) {
     return { frameRules: compiledFrameRules.map(r => r.regex), fragmentRules };
 }
 
-function runMemoryPatchSmokeTest(sourceBuf, parsedAsar) {
+function runMemoryPatchSmokeTest(sourceBuf, parsedAsar, loaded) {
     const allDict = utils.loadDictionary();
-    const rules = utils.loadRules();
     const config = utils.loadConfig();
-    const tplIssues = patcher.auditStaticTemplates(parsedAsar, allDict, rules, config);
+    const tplIssues = patcher.auditStaticTemplates(parsedAsar, allDict, loaded.mergedRules, {
+        ...config,
+        staticTemplateIndex: loaded.staticTemplateIndex
+    });
     if (tplIssues.length > 0) {
         throw new Error(`内存补丁冒烟校验失败：静态模板靶点异常 (${tplIssues.length} 处)\n  - ${tplIssues.join('\n  - ')}`);
     }
@@ -145,7 +220,7 @@ function runMemoryPatchSmokeTest(sourceBuf, parsedAsar) {
             throw new Error(`内存补丁冒烟校验失败：静态模板 ${tplFile} 未能命中生成补丁`);
         }
     }
-    const patchedBuf = asar.patchAsarInMemory(sourceBuf, reader => patcher.generatePatchMap(reader));
+    const patchedBuf = asar.patchAsarInMemory(sourceBuf, () => patchMap);
     asar.verifyPatchedAsar(patchedBuf);
     return { patchedCount: Object.keys(patchMap).length, outSize: patchedBuf.length };
 }
@@ -179,7 +254,34 @@ function writeBaselineSnapshot(ver, pkgRaw, newFilesMap, lsExt, mcpData, skillsD
         fs.writeFileSync(tp, content, 'utf8');
     }
     if (pkgRaw) fs.writeFileSync(path.join(SNAPSHOT_DIR, 'package.json'), pkgRaw, 'utf8');
-    if (lsExt.combined) fs.writeFileSync(SNAPSHOT_LS_ASSETS, lsExt.combined, 'utf8');
+    if (Array.isArray(lsExt.zipFiles) && lsExt.zipFiles.length > 0) {
+        const nextLsFiles = new Set();
+        for (const entry of lsExt.zipFiles) {
+            const rel = String(entry.filename || '').replace(/\\/g, '/').replace(/^\/+/, '');
+            if (!rel || rel.split('/').includes('..')) continue;
+            nextLsFiles.add(rel);
+            const targetPath = path.join(SNAPSHOT_LS_ASSETS_DIR, rel);
+            fs.mkdirSync(path.dirname(targetPath), { recursive: true });
+            fs.writeFileSync(targetPath, entry.content, 'utf8');
+        }
+        if (fs.existsSync(SNAPSHOT_LS_ASSETS_DIR)) {
+            for (const ent of fs.readdirSync(SNAPSHOT_LS_ASSETS_DIR, { recursive: true, withFileTypes: true })) {
+                if (!ent.isFile()) continue;
+                const full = path.join(ent.parentPath || ent.path, ent.name);
+                const rel = path.relative(SNAPSHOT_LS_ASSETS_DIR, full).replace(/\\/g, '/');
+                if (!nextLsFiles.has(rel)) {
+                    try {
+                        fs.unlinkSync(full);
+                    } catch {}
+                }
+            }
+        }
+        if (fs.existsSync(SNAPSHOT_LS_ASSETS)) {
+            try {
+                fs.unlinkSync(SNAPSHOT_LS_ASSETS);
+            } catch {}
+        }
+    }
     if (mcpData && MCP_ENDPOINTS.every(ep => ep.hasData(mcpData[ep.key]))) {
         const outMcp = {};
         for (const ep of MCP_ENDPOINTS) outMcp[ep.key] = mcpData[ep.key];
@@ -219,15 +321,22 @@ function scanDistJs(parsedAsar, corpus, isAuditOnly) {
     const oldDistDir = path.join(SNAPSHOT_DIR, 'dist');
     const oldFiles = listLocalDistJs(oldDistDir);
     const newFilesMap = asar.walkDistJs(parsedAsar, { stripPrefix: true, clean: true });
+    const distAnalyses = [];
     let added = 0;
     let modified = 0;
     let unchanged = 0;
 
     for (const [f, newClean] of newFilesMap.entries()) {
-        const fileStrings = extractor.extractStringsFromJs(newClean);
+        const analysis = extractor.analyzeJsWithFilter(newClean, {
+            collectStrings: true,
+            collectTemplates: true,
+            collectUi: isAuditOnly
+        });
+        distAnalyses.push(analysis);
+        const fileStrings = analysis.strings;
         for (const s of fileStrings) corpus.current.add(s);
         if (isAuditOnly) {
-            for (const [s, srcs] of extractor.extractHighConfidenceUiStrings(newClean)) {
+            for (const [s, srcs] of analysis.uiStrings) {
                 addCandidate(corpus.candidates, s, `壳层 UI (${Array.from(srcs).join(',')}): ${f}`);
             }
         }
@@ -237,14 +346,15 @@ function scanDistJs(parsedAsar, corpus, isAuditOnly) {
             continue;
         }
         const oldClean = utils.cleanInjectedPatches(fs.readFileSync(path.join(oldDistDir, f), 'utf8'));
+        if (oldClean === newClean) {
+            unchanged++;
+            for (const s of fileStrings) corpus.old.add(s);
+            continue;
+        }
+        modified++;
         const oldStrings = extractor.extractStringsFromJs(oldClean);
         for (const s of oldStrings) corpus.old.add(s);
-        if (oldClean !== newClean) {
-            modified++;
-            for (const s of fileStrings) if (!oldStrings.has(s)) addCandidate(corpus.candidates, s, `壳层变动: ${f}`);
-        } else {
-            unchanged++;
-        }
+        for (const s of fileStrings) if (!oldStrings.has(s)) addCandidate(corpus.candidates, s, `壳层变动: ${f}`);
     }
     for (const f of oldFiles) {
         if (newFilesMap.has(f)) continue;
@@ -252,7 +362,29 @@ function scanDistJs(parsedAsar, corpus, isAuditOnly) {
         for (const s of extractor.extractStringsFromJs(oldClean)) corpus.old.add(s);
     }
     console.log(`  未变动: ${unchanged} | 新增: ${added} | 修改: ${modified}\n`);
-    return newFilesMap;
+    return { newFilesMap, distAnalyses };
+}
+
+function readSnapshotLsAssets() {
+    if (fs.existsSync(SNAPSHOT_LS_ASSETS_DIR)) {
+        const entries = [];
+        for (const ent of fs.readdirSync(SNAPSHOT_LS_ASSETS_DIR, { recursive: true, withFileTypes: true })) {
+            if (!ent.isFile()) continue;
+            const full = path.join(ent.parentPath || ent.path, ent.name);
+            const filename = path.relative(SNAPSHOT_LS_ASSETS_DIR, full).replace(/\\/g, '/');
+            entries.push({ filename, ext: path.extname(filename).toLowerCase(), content: fs.readFileSync(full, 'utf8') });
+        }
+        return entries;
+    }
+    if (fs.existsSync(SNAPSHOT_LS_ASSETS)) {
+        const legacy = fs.readFileSync(SNAPSHOT_LS_ASSETS, 'utf8');
+        const cleanedJs = legacy.replace(/<!doctype html>[\s\S]*?<\/html>/gi, '');
+        return [
+            { filename: 'legacy_html', ext: '.html', content: legacy },
+            { filename: 'main.js', ext: '.js', content: cleanedJs }
+        ];
+    }
+    return [];
 }
 
 function scanLanguageServer(resourcesDir, corpus, isAuditOnly) {
@@ -260,18 +392,31 @@ function scanLanguageServer(resourcesDir, corpus, isAuditOnly) {
     const lsExePath = path.join(resourcesDir, 'bin', 'language_server.exe');
     if (!fs.existsSync(lsExePath)) {
         console.log('  [!] 未找到 language_server.exe，跳过。\n');
-        return { combined: '', zipFiles: [], lsBuf: null };
+        return { zipFiles: [], lsBuf: null, analysisByFile: new Map(), oldMainAnalysis: null };
     }
     const lsBuf = fs.readFileSync(lsExePath);
     const lsExtracted = unpacker.extractEmbeddedAssetsFromBinary(lsBuf);
     const newLsStrings = new Set();
+    const analysisByFile = new Map();
+    const newEntryByFile = new Map();
+    const newStringsByFile = new Map();
     for (const entry of lsExtracted.zipFiles) {
+        newEntryByFile.set(entry.filename, entry);
         if (entry.ext === '.html' || entry.ext === '.htm') {
-            for (const s of unpacker.extractStringsFromHtml(entry.content)) newLsStrings.add(s);
+            const strs = unpacker.extractStringsFromHtml(entry.content);
+            newStringsByFile.set(entry.filename, strs);
+            for (const s of strs) newLsStrings.add(s);
         } else if (entry.ext === '.js' || entry.ext === '.mjs') {
-            for (const s of extractor.extractStringsFromJs(entry.content)) newLsStrings.add(s);
+            const analysis = extractor.analyzeJsWithFilter(entry.content, {
+                collectStrings: true,
+                collectTemplates: true,
+                collectUi: isAuditOnly || entry.filename === 'main.js'
+            });
+            analysisByFile.set(entry.filename, analysis);
+            newStringsByFile.set(entry.filename, analysis.strings);
+            for (const s of analysis.strings) newLsStrings.add(s);
             if (isAuditOnly) {
-                for (const [s, srcs] of extractor.extractHighConfidenceUiStrings(entry.content)) {
+                for (const [s, srcs] of analysis.uiStrings) {
                     addCandidate(corpus.candidates, s, `Web UI (${Array.from(srcs).join(',')})`);
                 }
             }
@@ -280,10 +425,37 @@ function scanLanguageServer(resourcesDir, corpus, isAuditOnly) {
     for (const s of newLsStrings) corpus.current.add(s);
 
     let lsAdded = 0;
-    if (fs.existsSync(SNAPSHOT_LS_ASSETS)) {
-        const oldLsRaw = fs.readFileSync(SNAPSHOT_LS_ASSETS, 'utf8');
-        const oldLsStrings = extractor.extractStringsFromJs(oldLsRaw);
-        for (const s of unpacker.extractStringsFromHtml(oldLsRaw)) oldLsStrings.add(s);
+    let oldMainAnalysis = null;
+    const oldLsEntries = readSnapshotLsAssets();
+    if (oldLsEntries.length > 0) {
+        const oldLsStrings = new Set();
+        for (const oldEntry of oldLsEntries) {
+            const matchedNew = newEntryByFile.get(oldEntry.filename);
+            if (matchedNew && matchedNew.content === oldEntry.content) {
+                const cachedStrings = newStringsByFile.get(oldEntry.filename);
+                if (cachedStrings) {
+                    for (const s of cachedStrings) oldLsStrings.add(s);
+                }
+                if (oldEntry.filename === 'main.js') {
+                    oldMainAnalysis = analysisByFile.get('main.js') || null;
+                }
+                continue;
+            }
+            if (oldEntry.ext === '.html' || oldEntry.ext === '.htm') {
+                for (const s of unpacker.extractStringsFromHtml(oldEntry.content)) oldLsStrings.add(s);
+            } else if (oldEntry.ext === '.js' || oldEntry.ext === '.mjs') {
+                if (isAuditOnly && oldEntry.filename === 'main.js') {
+                    oldMainAnalysis = extractor.analyzeJsWithFilter(oldEntry.content, {
+                        collectStrings: true,
+                        collectTemplates: true,
+                        collectUi: false
+                    });
+                    for (const s of oldMainAnalysis.strings) oldLsStrings.add(s);
+                } else {
+                    for (const s of extractor.extractStringsFromJs(oldEntry.content)) oldLsStrings.add(s);
+                }
+            }
+        }
         for (const s of oldLsStrings) corpus.old.add(s);
         for (const s of newLsStrings) {
             if (!oldLsStrings.has(s)) {
@@ -293,18 +465,18 @@ function scanLanguageServer(resourcesDir, corpus, isAuditOnly) {
         }
     }
     console.log(`  已解压 ${lsExtracted.zipFiles.length} 个资产包，提取 ${newLsStrings.size} 条文案 (+${lsAdded} 增量)\n`);
-    return { ...lsExtracted, lsBuf };
+    return { ...lsExtracted, lsBuf, analysisByFile, oldMainAnalysis };
 }
 
-async function scanMarketplaceRpc(corpus, { resourcesDir, newVersion, isAuditOnly, isPrune, loaded }) {
+async function scanMarketplaceRpc(corpus, { resourcesDir, newVersion, isAuditOnly, pruneDead, loaded }) {
     console.log('[3/5] Connect-RPC 插件市场扫描');
     const liveMcp = await unpacker.openEphemeralMarketplace(resourcesDir, newVersion);
     const snapMcp = readJsonSafe(SNAPSHOT_MCP, null);
     const oldMcpStrings = snapMcp ? unpacker.extractMcpStrings(snapMcp) : new Set();
 
     if (!liveMcp) {
-        if (!snapMcp && isPrune) {
-            throw new Error('Language Server 启动失败且缺少插件市场历史快照，已中止 --prune 以防误删词条');
+        if (!snapMcp && pruneDead) {
+            throw new Error('Language Server 启动失败且缺少插件市场历史快照，已中止 --prune-dead 以防误删词条');
         }
         for (const s of oldMcpStrings) {
             corpus.current.add(s);
@@ -358,8 +530,8 @@ async function scanMarketplaceRpc(corpus, { resourcesDir, newVersion, isAuditOnl
 
     if (warnings.length > 0) {
         console.log(`  [!] 实时 RPC 不完整 (${warnings.join('; ')})`);
-        if (missingHistory.length > 0 && isPrune) {
-            throw new Error(`Connect-RPC 部分接口失败且缺少历史快照 (${missingHistory.join(', ')})，已中止 --prune 以防误删词条`);
+        if (missingHistory.length > 0 && pruneDead) {
+            throw new Error(`Connect-RPC 部分接口失败且缺少历史快照 (${missingHistory.join(', ')})，已中止 --prune-dead 以防误删词条`);
         }
         console.log(`  [提示] 已用历史快照补全缺失分片并保留原快照文件，当前合并语料 ${curMcpStrings.size} 条。\n`);
         return null;
@@ -376,7 +548,8 @@ function scanBuiltinContent(corpus, { isAuditOnly, loaded }) {
     const skillsDir = path.join(builtinBase, 'skills');
     const pluginsDir = path.join(builtinBase, 'plugins');
     const currentSkillsData = unpacker.scanBuiltinSkills(skillsDir);
-    const currentSidecarsData = unpacker.scanBuiltinSidecars(pluginsDir);
+    const sidecarInspection = unpacker.inspectBuiltinSidecars(pluginsDir);
+    const currentSidecarsData = sidecarInspection.sidecars;
 
     if (fs.existsSync(skillsDir)) {
         const oldSkills = readJsonSafe(SNAPSHOT_BUILTIN_SKILLS, {});
@@ -414,7 +587,7 @@ function scanBuiltinContent(corpus, { isAuditOnly, loaded }) {
         }
     }
     console.log(`  技能: ${Object.keys(currentSkillsData).length} 个 | Sidecar: ${Object.keys(currentSidecarsData).length} 个\n`);
-    return { currentSkillsData, currentSidecarsData };
+    return { currentSkillsData, currentSidecarsData, sidecarInspection };
 }
 
 function unescapeForLiveness(s) {
@@ -488,12 +661,12 @@ function makeLinearTplMatcher(quasis, unescapeFn) {
     };
 }
 
-function buildLivenessCorpus({ newFilesMap, lsExtracted, mcpData, skillsData, pluginsDir, config }) {
+function buildLivenessCorpus({ newFilesMap, distAnalyses, lsExtracted, mcpData, skillsData, sidecarInspection, auditConfig, currentCorpus }) {
     let distFolded = '';
     for (const content of newFilesMap.values()) distFolded += utils.foldAdjacentJsStrings(content) + '\n';
     const lsRaw = (lsExtracted.zipFiles || []).map(z => z.content).join('\n');
     const mcpObj = mcpData || readJsonSafe(SNAPSHOT_MCP, null);
-    const sidecarRaw = unpacker.readBuiltinSidecarRaw(pluginsDir) || JSON.stringify(readJsonSafe(SNAPSHOT_BUILTIN_SIDECARS, {}));
+    const sidecarRaw = sidecarInspection?.raw || JSON.stringify(readJsonSafe(SNAPSHOT_BUILTIN_SIDECARS, {}));
     const decodedSources = [
         unescapeForLiveness(lsRaw),
         unescapeForLiveness(distFolded),
@@ -505,10 +678,10 @@ function buildLivenessCorpus({ newFilesMap, lsExtracted, mcpData, skillsData, pl
     const exactTplSet = new Set();
     const tplMatchers = [{ test: low => exactTplSet.has(low) }];
     const seenKey = new Set();
-    for (const src of [lsRaw, distFolded, sidecarRaw]) {
-        for (const tpl of bundleRewriter.extractAllJsTemplates(src)) {
-            const terns = tpl.exprs.map(e => bundleRewriter.expandStringTernaryExpr(src.slice(e.start, e.end)));
-            if (terns.every(Boolean)) {
+    const absorbTemplates = allTpls => {
+        for (const tpl of allTpls) {
+            const terns = tpl.ternaries || [];
+            if (terns.length === tpl.exprs.length && terns.every(Boolean)) {
                 let variants = [unescapeForLiveness(tpl.quasis[0])];
                 for (let k = 0; k < terns.length; k++) {
                     const next = [];
@@ -525,17 +698,33 @@ function buildLivenessCorpus({ newFilesMap, lsExtracted, mcpData, skillsData, pl
                 tplMatchers.push(res.matcher);
             }
         }
+    };
+
+    if (lsExtracted.analysisByFile) {
+        for (const analysis of lsExtracted.analysisByFile.values()) {
+            absorbTemplates(analysis.allTemplates);
+            absorbTemplates(analysis.allConcatTemplates);
+        }
+    }
+    for (const analysis of distAnalyses || []) {
+        absorbTemplates(analysis.allTemplates);
+        absorbTemplates(analysis.allConcatTemplates);
+    }
+    for (const analysis of sidecarInspection?.jsAnalyses || []) {
+        absorbTemplates(analysis.allTemplates);
+        absorbTemplates(analysis.allConcatTemplates);
     }
 
-    const cloudTextSet = new Set((config.audit?.cloudTexts || []).map(s => utils.normalizeText(s).toLowerCase()).filter(Boolean));
-    const cloudRuleSet = new Set((config.audit?.cloudRulePatterns || []).filter(Boolean));
-    return { decodedSources, tplMatchers, lsBinaryBuf: lsExtracted.lsBuf || null, cloudTextSet, cloudRuleSet };
+    const currentTextSet = new Set(Array.from(currentCorpus || [], s => utils.normalizeText(s).toLowerCase()).filter(Boolean));
+    const cloudTextSet = new Set((auditConfig?.cloudTexts || []).map(s => utils.normalizeText(s).toLowerCase()).filter(Boolean));
+    const cloudTemplateSet = new Set((auditConfig?.cloudTemplates || []).filter(Boolean));
+    const cloudRuleSet = new Set((auditConfig?.cloudRulePatterns || []).filter(Boolean));
+    return { decodedSources, currentTextSet, tplMatchers, lsBinaryBuf: lsExtracted.lsBuf || null, cloudTextSet, cloudTemplateSet, cloudRuleSet };
 }
 
 async function main() {
     const args = new Set(process.argv.slice(2));
     const isAuditOnly = args.has('--audit');
-    const isPrune = !isAuditOnly && args.has('--prune');
     const pruneDead = !isAuditOnly && args.has('--prune-dead');
     const forceUpdateSnapshot = !isAuditOnly && args.has('--update-snapshot');
 
@@ -565,27 +754,28 @@ async function main() {
 
     const loaded = auditor.loadExistingTranslations();
     const rawConfig = utils.loadConfig();
+    const auditConfig = utils.loadAuditConfig();
     const fragments = utils.loadFragments();
     const fragmentEntries = compileSlotFragmentEntries(fragments);
     const config = {
         ...rawConfig,
-        fragmentPatterns: [...fragmentEntries.map(e => e.rule), ...(rawConfig.fragmentPatterns || [])]
+        fragmentPatterns: [...fragmentEntries.map(e => e.rule), ...(rawConfig.fragmentPatterns || [])],
+        staticTemplateIndex: loaded.staticTemplateIndex
     };
     const { frameRules, fragmentRules } = validateConfigPatterns(config);
     const isCoveredInFrame = buildFrameMatcher(config, frameRules);
     const corpus = { current: new Set(), old: new Set(), candidates: new Map() };
 
-    const newFilesMap = scanDistJs(parsedAsar, corpus, isAuditOnly);
+    const { newFilesMap, distAnalyses } = scanDistJs(parsedAsar, corpus, isAuditOnly);
     const lsExtracted = scanLanguageServer(resourcesDir, corpus, isAuditOnly);
-    const currentMcpData = await scanMarketplaceRpc(corpus, { resourcesDir, newVersion, isAuditOnly, isPrune, loaded });
-    const { currentSkillsData, currentSidecarsData } = scanBuiltinContent(corpus, { isAuditOnly, loaded });
+    const currentMcpData = await scanMarketplaceRpc(corpus, { resourcesDir, newVersion, isAuditOnly, pruneDead, loaded });
+    const { currentSkillsData, currentSidecarsData, sidecarInspection } = scanBuiltinContent(corpus, { isAuditOnly, loaded });
 
     console.log('[5/5] 词典审计与安全校验');
-    const auditRes = auditor.auditAndCleanDictionaries(corpus.current, corpus.old, { prune: isPrune, loaded });
-    const pluginsDir = path.join(process.env.USERPROFILE || '', '.gemini', 'antigravity', 'builtin', 'plugins');
-    const liveness = buildLivenessCorpus({ newFilesMap, lsExtracted, mcpData: currentMcpData, skillsData: currentSkillsData, pluginsDir, config });
+    const auditRes = auditor.auditAndCleanDictionaries(corpus.current, corpus.old, { loaded });
+    const liveness = buildLivenessCorpus({ newFilesMap, distAnalyses, lsExtracted, mcpData: currentMcpData, skillsData: currentSkillsData, sidecarInspection, auditConfig, currentCorpus: corpus.current });
     const livenessRes = auditor.auditFullLiveness(liveness, { loaded, pruneDead });
-    const preservedSet = new Set((config.audit?.preservedTerms || []).map(s => utils.normalizeText(s).toLowerCase()).filter(Boolean));
+    const preservedSet = new Set((auditConfig.preservedTerms || []).map(s => utils.normalizeText(s).toLowerCase()).filter(Boolean));
     const untranslated = new Map();
     const preservedSkipped = new Set();
     for (const [str, sources] of corpus.candidates) {
@@ -601,23 +791,42 @@ async function main() {
         untranslated.set(str, sources);
     }
 
+    const mainJs = (lsExtracted.zipFiles || []).find(z => z.filename === 'main.js')?.content || '';
     console.log(`  提取语料规模: ${corpus.current.size} | 候选: ${corpus.candidates.size} | 刻意保留术语: ${preservedSkipped.size} | 未覆盖: ${untranslated.size}`);
     if (untranslated.size > 0) {
         console.log(`  [未覆盖词条明细 (${untranslated.size} 条)]:`);
         for (const key of Array.from(untranslated.keys()).sort(utils.naturalCompare)) {
-            console.log(`      - ${JSON.stringify(key)} [${untranslated.get(key).join(', ')}]`);
+            const sources = untranslated.get(key);
+            const ctx = findStringContextSnippet(key, sources, newFilesMap, mainJs);
+            console.log(`      - ${JSON.stringify(key)} [${sources.join(', ')}]${ctx ? ` | ctx: ${ctx}` : ''}`);
         }
     } else {
         console.log('  [√] 所有提取词条均已覆盖。');
     }
 
-    console.log(`  [存活性] 静态死词条: ${livenessRes.deadStatic.length} | 失效正则: ${livenessRes.deadRules.length} | 重复正则: ${livenessRes.duplicateRules.length}`);
+    console.log(`  [存活性] 静态死词条: ${livenessRes.deadStatic.length} | 失效模板: ${livenessRes.deadTemplates.length} | 重复模板: ${livenessRes.duplicateTemplates.length} | 被遮蔽模板: ${livenessRes.shadowedTemplates.length} | 跨文件重复: ${livenessRes.crossFileDuplicates.length} | 失效正则: ${livenessRes.deadRules.length} | 重复正则: ${livenessRes.duplicateRules.length}`);
     if (livenessRes.pruned) {
-        console.log(`  [√] 已清理 ${livenessRes.deadStatic.length} 条静态死词条与 ${livenessRes.deadRules.length} 条失效正则`);
+        console.log(`  [√] 已清理 ${livenessRes.deadStatic.length} 条静态死词条、${livenessRes.deadTemplates.length} 条失效模板与 ${livenessRes.deadRules.length} 条失效正则`);
     } else if (isAuditOnly) {
         if (livenessRes.deadStatic.length > 0) {
             console.log(`  [静态死词条明细 (${livenessRes.deadStatic.length} 条)]:`);
             for (const ds of livenessRes.deadStatic) console.log(`      - [${ds.file}] ${JSON.stringify(ds.key)}`);
+        }
+        if (livenessRes.deadTemplates.length > 0) {
+            console.log(`  [失效模板明细 (${livenessRes.deadTemplates.length} 条)]:`);
+            for (const dt of livenessRes.deadTemplates) console.log(`      - ${JSON.stringify(dt.key)}`);
+        }
+        if (livenessRes.duplicateTemplates.length > 0) {
+            console.log(`  [重复模板明细 (${livenessRes.duplicateTemplates.length} 条)]:`);
+            for (const dup of livenessRes.duplicateTemplates) console.log(`      - ${JSON.stringify(dup.key)} 与 ${JSON.stringify(dup.prevKey)} 重复`);
+        }
+        if (livenessRes.shadowedTemplates.length > 0) {
+            console.log(`  [被遮蔽模板明细 (${livenessRes.shadowedTemplates.length} 条)]:`);
+            for (const sh of livenessRes.shadowedTemplates) console.log(`      - ${JSON.stringify(sh.key)} 被 [${sh.bySource}] ${sh.byKey ? JSON.stringify(sh.byKey) : sh.byPattern} 完全遮蔽`);
+        }
+        if (livenessRes.crossFileDuplicates.length > 0) {
+            console.log(`  [跨文件重复明细 (${livenessRes.crossFileDuplicates.length} 条)]:`);
+            for (const dup of livenessRes.crossFileDuplicates) console.log(`      - ${JSON.stringify(dup.key)} 与 rules.json[${dup.ruleIndex}] ${dup.rulePattern} 产出等价`);
         }
         if (livenessRes.deadRules.length > 0) {
             console.log(`  [失效正则明细 (${livenessRes.deadRules.length} 条)]:`);
@@ -627,22 +836,22 @@ async function main() {
             console.log(`  [重复正则明细 (${livenessRes.duplicateRules.length} 条)]:`);
             for (const dup of livenessRes.duplicateRules) console.log(`      - [${dup.index}] 与 [${dup.prevIndex}] 重复: ${dup.pattern}`);
         }
-    } else if (livenessRes.deadStatic.length > 0 || livenessRes.deadRules.length > 0) {
-        console.log('  [提示] 存在历史未命中词条/正则，可运行 npm run audit 查看明细，或 npm run prune-dead 清理');
+    } else if (livenessRes.deadStatic.length > 0 || livenessRes.deadTemplates.length > 0 || livenessRes.deadRules.length > 0) {
+        console.log('  [提示] 存在历史未命中词条/模板/正则，可运行 npm run audit 查看明细，或 npm run prune-dead 清理');
     }
 
     if (isAuditOnly) {
-        const mainJs = (lsExtracted.zipFiles || []).find(z => z.filename === 'main.js')?.content || '';
-        const ignoredTpls = new Set((config.audit?.ignoredTemplates || []).map(s => utils.normalizeText(s)));
-        const ignoredMulti = new Set((config.audit?.ignoredMultiChild || []).map(s => utils.normalizeText(s)));
+        const mainAnalysis = lsExtracted.analysisByFile?.get('main.js') || extractor.analyzeJsWithFilter(mainJs);
+        const ignoredTpls = new Set((auditConfig.ignoredTemplates || []).map(s => utils.normalizeText(s)));
+        const ignoredMulti = new Set((auditConfig.ignoredMultiChild || []).map(s => utils.normalizeText(s)));
         const containerRes = (config.fragmentPatterns || []).filter(fp => fp?.containerPattern).map(fp => new RegExp(fp.containerPattern, 'i'));
 
-        const uncoveredTemplates = bundleRewriter.extractReactUiTemplates(mainJs, utils.normalizeText).filter(t =>
+        const uncoveredTemplates = mainAnalysis.reactUiTemplates.filter(t =>
             !ignoredTpls.has(t.templateKey) && !t.sims.some(s =>
                 loaded.translated.has(s.toLowerCase()) || loaded.rules.some(re => re.test(s))
             )
         );
-        const uncoveredMultiChild = bundleRewriter.extractReactUiMultiChild(mainJs, utils.normalizeText).filter(m => {
+        const uncoveredMultiChild = mainAnalysis.reactUiMultiChild.filter(m => {
             if (ignoredMulti.has(m.slotView) || ignoredMulti.has(m.flat)) return false;
             const strippedFlat = utils.normalizeText(m.flat.replace(/^1+(?=[A-Za-z])/, ''));
             const strippedSlot = utils.normalizeText(m.slotView.replace(/^(?:\{x\})+/, ''));
@@ -655,19 +864,52 @@ async function main() {
             });
         });
 
-        console.log(`  [深度审计] 未覆盖 UI 模板: ${uncoveredTemplates.length} | 未覆盖多子节点拼接句: ${uncoveredMultiChild.length}`);
+        const uncoveredTemplateKeys = new Set(uncoveredTemplates.map(t => t.templateKey));
+        const oldConcatKeys = new Set();
+        const oldAst = lsExtracted.oldMainAnalysis;
+        if (oldAst) {
+            for (const c of oldAst.allConcatTemplates) {
+                oldConcatKeys.add(utils.normalizeText(c.quasis.map((q, idx) => (idx < c.exprs.length ? `${q}\${${idx}}` : q)).join('')));
+            }
+        }
+        const seenConcat = new Set();
+        const uncoveredIncrementalConcats = [];
+        for (const c of mainAnalysis.allConcatTemplates) {
+            const joined = c.quasis.join(' ');
+            if (!/[a-zA-Z]{2,}/.test(joined) || /(?:^|\s):root\b|\bvar\(--|calc\(|data-[a-z-]+=|[{}]|^(?:https?|file|vscode|plugin):\/\/|^CRON_TZ=/i.test(joined)) continue;
+            if (!c.quasis.some(q => extractor.isLikelyUserFacingText(utils.normalizeText(q)))) continue;
+            const tplKey = utils.normalizeText(c.quasis.map((q, idx) => (idx < c.exprs.length ? `${q}\${${idx}}` : q)).join(''));
+            if (!tplKey || seenConcat.has(tplKey) || oldConcatKeys.has(tplKey) || ignoredTpls.has(tplKey) || uncoveredTemplateKeys.has(tplKey)) continue;
+            seenConcat.add(tplKey);
+            const sims = ['SampleName', '5', '5s'].map(probe => utils.normalizeText(c.quasis.join(probe))).filter(Boolean);
+            if (sims.some(s => loaded.translated.has(s.toLowerCase()) || loaded.rules.some(re => re.test(s)))) continue;
+            uncoveredIncrementalConcats.push({ tplKey, start: c.start, end: c.end });
+        }
+
+        console.log(`  [深度审计] 未覆盖 UI 模板: ${uncoveredTemplates.length} | 未覆盖增量拼接句: ${uncoveredIncrementalConcats.length} | 未覆盖多子节点拼接句: ${uncoveredMultiChild.length}`);
         if (uncoveredTemplates.length > 0) {
             console.log(`  [未覆盖模板字符串 (${uncoveredTemplates.length} 条)]:`);
-            for (const t of uncoveredTemplates) console.log(`      - ${JSON.stringify(t.raw)}  [${t.kind}${t.key ? ':' + t.key : ''}]`);
+            for (const t of uncoveredTemplates) {
+                const ctx = formatContextSnippet(mainJs, t.start, t.end);
+                console.log(`      - ${JSON.stringify(t.raw)}  [${t.kind}${t.key ? ':' + t.key : ''}]${ctx ? ` | ctx: ${ctx}` : ''}`);
+            }
+        }
+        if (uncoveredIncrementalConcats.length > 0) {
+            console.log(`  [未覆盖增量拼接句 (${uncoveredIncrementalConcats.length} 条)]:`);
+            for (const item of uncoveredIncrementalConcats.sort((a, b) => utils.naturalCompare(a.tplKey, b.tplKey))) {
+                const ctx = formatContextSnippet(mainJs, item.start, item.end);
+                console.log(`      - ${JSON.stringify(item.tplKey)}${ctx ? ` | ctx: ${ctx}` : ''}`);
+            }
         }
         if (uncoveredMultiChild.length > 0) {
             console.log(`  [未覆盖多子节点拼接句 (${uncoveredMultiChild.length} 处)]:`);
             for (const m of uncoveredMultiChild) console.log(`      - ${JSON.stringify(m.slotView)}  (lits: ${JSON.stringify(m.lits)})`);
         }
 
-        const auditTranslator = createTranslator(utils.loadDictionary(), utils.loadRules(), config);
+        const auditTranslator = createTranslator(utils.loadDictionary(), loaded.mergedRules, config);
         const { mixedTemplates, deadSubRules, idempotencyIssues } = auditor.auditBundleRewriteQuality({
             mainJs,
+            mainAnalysis,
             translator: auditTranslator,
             config,
             fragmentEntries,
@@ -682,14 +924,21 @@ async function main() {
         }
     }
 
-    if (auditRes.redundancies.length > 0 || auditRes.deadKeys.length > 0) {
-        throw new Error(`词典安全校验未通过：重复 ${auditRes.redundancies.length} 条，死键 ${auditRes.deadKeys.length} 条`);
+    if (auditRes.redundancies.length > 0 || auditRes.deadKeys.length > 0 || livenessRes.shadowedTemplates.length > 0 || livenessRes.crossFileDuplicates.length > 0) {
+        throw new Error(`词典安全校验未通过：重复 ${auditRes.redundancies.length} 条，死键 ${auditRes.deadKeys.length} 条，被遮蔽模板 ${livenessRes.shadowedTemplates.length} 条，跨文件重复 ${livenessRes.crossFileDuplicates.length} 条`);
     }
-    const smokeRes = runMemoryPatchSmokeTest(sourceBuf, parsedAsar);
+    const smokeRes = runMemoryPatchSmokeTest(sourceBuf, parsedAsar, loaded);
     console.log(`  [√] 真实 ASAR 内存补丁冒烟校验通过 (合成 ${smokeRes.patchedCount} 个文件, 输出 ${smokeRes.outSize} 字节)`);
 
     if (isAuditOnly) {
-        console.log('\n[√] 只读审计与校验完成（未改动 dicts/ 与 _inspect_app/）。');
+        const manifestStatus = checkManifestSync();
+        if (manifestStatus.inSync) {
+            console.log(`  [√] manifest.json 与受管文件一致 (rev=${manifestStatus.expectedRev})`);
+        } else {
+            console.warn(`  [警告] manifest.json 与当前受管文件不一致 (${manifestStatus.diskRev} -> ${manifestStatus.expectedRev})，提交前请运行 npm run manifest`);
+        }
+        runRegressionTests();
+        console.log('\n[√] 只读审计与回归验证完成（未改动 dicts/ 与 _inspect_app/）。');
         return;
     }
 

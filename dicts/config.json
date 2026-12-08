@@ -86,21 +86,11 @@
     ],
     "lowerWordsExclude": [
         "on",
-        "in",
-        "to",
-        "at",
-        "by",
-        "for",
-        "with",
-        "as",
         "system",
         "review",
         "active",
         "browser",
         "global",
-        "including",
-        "and",
-        "or",
         "file",
         "files",
         "help",
@@ -125,7 +115,6 @@
         "setup",
         "recent",
         "split",
-        "hold",
         "free",
         "clear",
         "close",
@@ -138,8 +127,6 @@
         "run",
         "off",
         "now",
-        "learn",
-        "around",
         "goal",
         "unavailable",
         "thinking",
@@ -187,11 +174,9 @@
         "header",
         "loading",
         "muted",
-        "processing",
         "protocol",
         "required",
         "runs",
-        "select",
         "started",
         "time",
         "variables",
@@ -211,12 +196,9 @@
         "package",
         "respond",
         "rocket",
-        "topic",
         "value",
         "worker",
-        "diff",
         "people",
-        "action",
         "always",
         "element",
         "hidden",
@@ -230,7 +212,35 @@
         "untrust",
         "upload",
         "uploading",
-        "verified"
+        "aurora",
+        "authentication",
+        "checkpoint",
+        "collapse",
+        "confirmation",
+        "dictation",
+        "drag",
+        "dragging",
+        "ember",
+        "granted",
+        "ice",
+        "member",
+        "mentioned",
+        "merge",
+        "messaged",
+        "messaging",
+        "private",
+        "relaunch",
+        "reviews",
+        "scroll",
+        "scrolling",
+        "selecting",
+        "shared",
+        "snoozed",
+        "tomorrow",
+        "turn",
+        "unverified",
+        "verify",
+        "wait"
     ],
     "protectedFiles": [
         "LICENSE",
@@ -250,6 +260,29 @@
         "Procfile",
         "Rakefile",
         "CMakeLists.txt"
+    ],
+    "protectedAttrs": {
+        "aria-label": [
+            "Cancel"
+        ]
+    },
+    "contextOverrides": [
+        {
+            "kind": "ce-child",
+            "match": "View",
+            "replace": "查看"
+        },
+        {
+            "kind": "ce-prop",
+            "key": "aria-label",
+            "match": "Header",
+            "replace": "标题栏"
+        },
+        {
+            "kind": "review-state-prop",
+            "match": "Open",
+            "replace": "开放"
+        }
     ],
     "conversationRowAllowedTexts": [
         "Outside of Project"
@@ -299,23 +332,6 @@
                 {
                     "match": "^\\s*later\\.\\s*$",
                     "replace": "中更改此设置。"
-                }
-            ]
-        },
-        {
-            "containerPattern": "^(?:An\\s+(?:automation|自动化任务)\\s+with this name already exists on this computer\\. Run it remotely, or go back and rename it\\.|此电脑上已存在同名的\\s*.+?。请改为远程运行，或返回并重命名。)$",
-            "nodeReplacements": [
-                {
-                    "match": "^An\\s+$",
-                    "replace": "此电脑上已存在同名的 "
-                },
-                {
-                    "match": "^automation$",
-                    "replace": "自动化任务"
-                },
-                {
-                    "match": "^\\s+with this name already exists on this computer\\. Run it remotely, or go back and rename it\\.$",
-                    "replace": "。请改为远程运行，或返回并重命名。"
                 }
             ]
         },
@@ -393,27 +409,6 @@
             ]
         },
         {
-            "containerPattern": "^(?:Already on\\? Select|已开启？请先选中)\\s+.+(?:drag it back in from the small window\\.|从“系统设置”旁的小窗口中将其拖回。)$",
-            "nodeReplacements": [
-                {
-                    "match": "^Already on\\? Select\\s*$",
-                    "replace": "已开启？请先选中 "
-                },
-                {
-                    "match": "^, click\\s*$",
-                    "replace": "，点击 "
-                },
-                {
-                    "match": "^,\\s*then\\s*$",
-                    "replace": "，然后"
-                },
-                {
-                    "match": "^\\s*drag it back in from the small window\\.\\s*$",
-                    "replace": "从“系统设置”旁的小窗口中将其拖回。"
-                }
-            ]
-        },
-        {
             "containerPattern": "^\\d+\\s+(?:insertions?|处新增\\s*s?)\\s*\\(\\+\\)$",
             "nodeReplacements": [
                 {
@@ -462,65 +457,6 @@
                 {
                     "match": "^\\. For non-corp passwords or SSH passphrases, allow the next prompt and re-run your command\\.$",
                     "replace": "。对于非公司内网密码或 SSH 密钥口令，请允许下一个提示并重新运行您的命令。"
-                }
-            ]
-        },
-        {
-            "containerPattern": "^(?:Project\\s+.+?\\s+already exists for this\\s+(?:combination of folders|folder)+\\. Would you like to continue using it or make a new one\\?|项目\\s+.+?\\s+已关联此(?:文件夹组合|文件夹)。您想继续使用它还是新建一个？)$",
-            "nodeReplacements": [
-                {
-                    "match": "^Project\\s+$",
-                    "replace": "项目 "
-                },
-                {
-                    "match": "^\\s+already exists for this\\s+$",
-                    "replace": " 已关联此"
-                },
-                {
-                    "match": "^combination of folders$",
-                    "replace": "文件夹组合"
-                },
-                {
-                    "match": "^folder$",
-                    "replace": "文件夹"
-                },
-                {
-                    "match": "^\\. Would you like to continue using it or make a new one\\?$",
-                    "replace": "。您想继续使用它还是新建一个？"
-                }
-            ]
-        },
-        {
-            "containerPattern": "^(?:An\\s+(?:automation|自动化任务)\\s+with the ID [“\"].+?[”\"] already exists\\.|已存在(?:自动化任务（ID：[“\"].+?[”\"]）| ID 为[“\"].+?[”\"]的自动化任务)。)$",
-            "nodeReplacements": [
-                {
-                    "match": "^An\\s+$",
-                    "replace": "已存在"
-                },
-                {
-                    "match": "^automation$",
-                    "replace": "自动化任务"
-                },
-                {
-                    "match": "^\\s+with the ID [“\"]$",
-                    "replace": "（ID：“"
-                },
-                {
-                    "match": "^[”\"] already exists\\.$",
-                    "replace": "”）。"
-                }
-            ]
-        },
-        {
-            "containerPattern": "^,\\s*(?:from\\s+.+|来自.+)$",
-            "nodeReplacements": [
-                {
-                    "match": "^from a plugin$",
-                    "replace": "来自插件"
-                },
-                {
-                    "match": "^from\\s+(.+)$",
-                    "replace": "来自 $1"
                 }
             ]
         },
@@ -627,27 +563,6 @@
             ]
         },
         {
-            "containerPattern": "^(?:No messages matching [“\"].+?[”\"](?:\\s+in loaded messages\\.\\.?|\\.)|未找到匹配[“\"].+?[”\"]的消息(?:（在已加载消息中）)?。)$",
-            "nodeReplacements": [
-                {
-                    "match": "^No messages matching [“\"]$",
-                    "replace": "未找到匹配“"
-                },
-                {
-                    "match": "^[”\"]$",
-                    "replace": "”的消息"
-                },
-                {
-                    "match": "^\\s+in loaded messages\\.$",
-                    "replace": "（在已加载消息中）。"
-                },
-                {
-                    "match": "^\\.$",
-                    "replace": "。"
-                }
-            ]
-        },
-        {
             "containerPattern": "^(?:This will restore your .+? back to 100% using your (?:soonest-expiring banked reset|banked reset)+ \\(.+?\\)\\. You will have .+? remaining afterwards\\.|这将使您的\\s*.+?\\s*恢复至 100%，将使用您的\\s*(?:最快过期的备存重置|备存重置)\\s*\\(.+?\\)。之后您还将剩余\\s*.+?\\s*。)$",
             "nodeReplacements": [
                 {
@@ -698,44 +613,6 @@
             ]
         },
         {
-            "containerPattern": "^(?:You're in control — the agent has stopped\\. Finish in .+, then message the agent if you want it to continue\\.|您已接管控制 — Agent 已停止。请在.+中完成操作，如需其继续请给 Agent 发消息。)$",
-            "nodeReplacements": [
-                {
-                    "match": "^You're in control — the agent has stopped\\. Finish in$",
-                    "replace": "您已接管控制 — Agent 已停止。请在"
-                },
-                {
-                    "match": "^the app$",
-                    "replace": "该应用"
-                },
-                {
-                    "match": "^, then message the agent if you want it to continue\\.$",
-                    "replace": "中完成操作，如需其继续请给 Agent 发消息。"
-                }
-            ]
-        },
-        {
-            "containerPattern": "^(?:(?:Allow .+\\?)?\\s*(?:A sensitive action is waiting\\.)?\\s*Open .+ to approve or take over\\.|(?:是否允许\\s*.+?？)?\\s*(?:有一项敏感操作正在等待处理。)?\\s*打开 .+ 以批准或接管。)$",
-            "nodeReplacements": [
-                {
-                    "match": "^A sensitive action is waiting\\.$",
-                    "replace": "有一项敏感操作正在等待处理。"
-                },
-                {
-                    "match": "^Open $",
-                    "replace": "打开 "
-                },
-                {
-                    "match": "^the app$",
-                    "replace": "该应用"
-                },
-                {
-                    "match": "^ to approve or take over\\.$",
-                    "replace": " 以批准或接管。"
-                }
-            ]
-        },
-        {
             "containerPattern": "^(?:Runs\\s+.+?\\s+on this computer(?:,\\s*in the same conversation)?\\.|运行：.+?（在此电脑上）.*)$",
             "matchNested": true,
             "nodeReplacements": [
@@ -758,23 +635,6 @@
                 {
                     "match": "^in the same conversation$",
                     "replace": "在同一对话中"
-                }
-            ]
-        },
-        {
-            "containerPattern": "^(?:Plugins are packaged collections of skills and MCPs to help the Agent\\s+(?:in\\s+.+?\\s+)?work with Google developer products\\. You can always change your choices in Settings\\.|插件是技能和 MCP 的打包集合，可帮助 Agent\\s*(?:（在\\s*.+?\\s*中）\\s*)?配合 Google 开发者产品使用。您可以随时在设置中更改您的选择。)$",
-            "nodeReplacements": [
-                {
-                    "match": "^Plugins are packaged collections of skills and MCPs to help the Agent$",
-                    "replace": "插件是技能和 MCP 的打包集合，可帮助 Agent"
-                },
-                {
-                    "match": "^(\\s*)in\\s+(.+?)\\s*$",
-                    "replace": "$1（在 $2 中）"
-                },
-                {
-                    "match": "^work with Google developer products\\. You can always change your choices in Settings\\.$",
-                    "replace": "配合 Google 开发者产品使用。您可以随时在设置中更改您的选择。"
                 }
             ]
         }
@@ -889,6 +749,7 @@
             "All": "全部",
             "Blocked": "已阻塞",
             "Clear filters": "清除筛选",
+            "Click to hide from the board": "点击从看板隐藏",
             "Close": "关闭",
             "Copied": "已复制",
             "Copy": "复制",
@@ -899,12 +760,16 @@
             "Follow": "跟随最新",
             "Frames": "进度帧",
             "Goal": "目标",
+            "Hidden from the board; click to show": "已从看板隐藏；点击显示",
             "Home": "主页",
             "In review": "审查中",
             "Latest": "最新消息",
+            "Latest action": "最新操作",
             "Moving": "进行中",
             "New": "新消息",
             "Next": "下一帧",
+            "No loaded posts match": "没有匹配的已加载帖子",
+            "Not on the roster": "不在名册中",
             "Now": "当前",
             "Open": "打开",
             "Overview": "概览",
@@ -912,6 +777,7 @@
             "Raw": "原始数据",
             "Read": "读取",
             "Search": "搜索",
+            "Swarm stalled — no agents working": "协作群已停滞 — 当前无 Agent 正在运行",
             "Threads": "任务线",
             "Updating": "正在更新",
             "Waiting": "等待中",
@@ -987,329 +853,6 @@
                     1
                 ]
             }
-        ]
-    },
-    "audit": {
-        "preservedTerms": [
-            "0 0 0 1px rgba(255,255,255,0.55)",
-            "0 0 0 1px rgba(255,255,255,0.75)",
-            "0 1px 2px rgba(0,0,0,.18),0 6px 16px -4px rgba(0,0,0,.28)",
-            "1 1 auto",
-            "1px solid rgba(0,0,0,.12)",
-            "1px solid rgba(255,255,255,.12)",
-            "a code kbd pre samp script style chat-mention",
-            "a Network Secret",
-            "a separate menu bar snapshot (include_menubar)",
-            "abandoned before fulfill",
-            "ACTION_NOT_SUPPORTED: background keys are not available on this computer",
-            "ACTION_NOT_SUPPORTED: window-scoped coordinates are not available on this computer",
-            "actuator-wide fence lifted at subscribe",
-            "ADEX",
-            "Adspirer Marketing Analytics",
-            "Agent",
-            "agent paused",
-            "agent taken over",
-            "AgentBrowserController is not initialized",
-            "ai studio",
-            "alias count",
-            "@all 2",
-            "already canceling",
-            "Amend",
-            "an Environment Variable",
-            "another app, window or generation",
-            "Antigravity",
-            "Any.do",
-            "api.example.com, *.example.com",
-            "app policies",
-            "app policy changed",
-            "Artifact",
-            "Artifacts",
-            "AudioContext closed before fallback capture could start",
-            "AudioWorklet and ScriptProcessorNode are unavailable",
-            "Authorization",
-            "AX snapshot diffs",
-            "background input",
-            "Bahasa Indonesia",
-            "Basic",
-            "Bearer",
-            "Better Stack",
-            "Branch",
-            "Buganizer",
-            "Build with Google",
-            "child-src 'none'",
-            "CitC Clone",
-            "Clerk",
-            "ClickUp",
-            "Cloudflare",
-            "cobrief",
-            "Command Shift A",
-            "Commit",
-            "confirming a value after setting it (confirm)",
-            "Content-Type Content-Length Content-Encoding Host User-Agent Trailer Date Accept-Encoding Trailer- Connect-Content-Encoding Connect-Accept-Encoding Connect-Timeout-Ms Connect-Protocol-Version Grpc-Encoding Grpc-Accept-Encoding Grpc-Timeout Grpc-Status Grpc-Message Grpc-Status-Details-Bin",
-            "Cookies",
-            "CoreWeave Forge Agent Lens",
-            "CourtListener",
-            "Critique",
-            "cubic-bezier(0.4, 0, 0.2, 1)",
-            "cubic-bezier(0.23, 1, 0.32, 1)",
-            "Dansk",
-            "[data-step-list] > :not([data-step-rows]):not(:has([data-step-rows])):not([role=\"separator\"]), [data-step-rows] > :not([role=\"separator\"])",
-            "Descrybe Legal Engine",
-            "Desktop",
-            "Deutsch",
-            "discarded by the LS",
-            "Disposed",
-            "drop-shadow(0 1px 1.5px rgba(10,12,20,.3)) drop-shadow(0 3px 8px rgba(10,12,20,.12))",
-            "Either cascadeId or draftCascadeId must be provided",
-            "Electron",
-            "Electron (Android Desktop)",
-            "Electron (Desktop)",
-            "Electron (Gemini App, Browser Enabled)",
-            "Electron (Gemini App)",
-            "ELMO Composite",
-            "Enter",
-            "Escape",
-            "exec \"$lsh\" -l 2>/dev/null <<'AGY_EOF'",
-            "Failed to post voice frame",
-            "Failed to post voice open request",
-            "Fig share",
-            "Flash",
-            "Flash Lite",
-            "Fork",
-            "frame-ancestors 'none'",
-            "Frameworks",
-            "Fuchsia",
-            "Gemini Flash Next",
-            "gh auth login",
-            "GitHub",
-            "Google",
-            "Google (internal)",
-            "google ai plan",
-            "Google Chat",
-            "Google Chrome",
-            "Google Drive",
-            "Google Workspace",
-            "Google/Chrome Beta",
-            "Google/Chrome Canary",
-            "Google/Chrome SxS",
-            "Google3",
-            "Google3 Configuration",
-            "hand back",
-            "Host error while listing voice chats",
-            "importChromeCookiesForSite returned error",
-            "incident.io",
-            "invalid disposition",
-            "Italiano",
-            "Jetski",
-            "JJ worktree",
-            "key presses",
-            "Kling AI",
-            "Lawve",
-            "Lax",
-            "Legal Data Hunter",
-            "LegalQuants",
-            "Levels.fyi",
-            "Library/Application Support",
-            "Linux",
-            "listRemotePlugins is not available.",
-            "Local State",
-            "MacOS",
-            "Malformed app consent payload from host",
-            "Malformed JSON",
-            "malformed parked_op request",
-            "Malformed voice chats response",
-            "Malformed voice message payload",
-            "Malformed VoiceChat entry in chats response",
-            "max(12px, calc(env(safe-area-inset-top, 0px) + 12px))",
-            "MCP",
-            "menu bar",
-            "Meshy",
-            "mumo",
-            "n8n",
-            "Nederlands",
-            "NEEDS_CONFIRMATION: this action needs the user's confirmation; it was not performed.",
-            "Network",
-            "New",
-            "new stream",
-            "no aliases",
-            "Norsk",
-            "Not a JSON object",
-            "OAuth poll cancelled",
-            "opacity 220ms ease",
-            "Orca Security",
-            "Orchestrator",
-            "Passim AI",
-            "pointer input (click, move, drag, scroll)",
-            "PolicyMate",
-            "Polski",
-            "PRAGMA table_info(cookies)",
-            "Preferences",
-            "Pro",
-            "Project + Worktree",
-            "Project 4K",
-            "Prompt",
-            "Push",
-            "Recording of the user dictating the message above, whose text is a speech-to-text transcript that can mishear words. Where the two differ, trust the recording. Also listen for any sounds besides speech.",
-            "ref collision",
-            "remote viewing",
-            "RemoteBrowserVideoHostClient is disposed",
-            "SaveRemoteUserCredential returned no credential metadata.",
-            "Scandit SDK",
-            "SCREEN_CHANGED: what the user approved changed on screen",
-            "script mode",
-            "Scriptivox",
-            "scroll with windowPoints requires x and y",
-            "scrolling an element (ax_scroll)",
-            "SELECT value FROM meta WHERE key = 'version'",
-            "selecting an element (ax_select)",
-            "sensitive-action confirmation",
-            "SetWorkspaceTrust response did not include status",
-            "Shift",
-            "Short frame",
-            "Short frame header",
-            "Sidecar",
-            "Singleton",
-            "sonarqube",
-            "Spacefast",
-            "~/.ssh/config (default)",
-            "Stage",
-            "stop handled; the LS ends the turn",
-            "stream closed",
-            "stream error",
-            "stream lost",
-            "Suomi",
-            "Svenska",
-            "Swarm",
-            "takeover or stop",
-            "Tavily",
-            "TestMu AI",
-            "the policy file is not valid JSON",
-            "the user set its app to Never allow",
-            "tieng viet",
-            "too many ops",
-            "translateY(0.85px) scale(0.88)",
-            "translateY(0px) scale(1)",
-            "Transport disposed",
-            "Trellis Law",
-            "Turbo",
-            "unknown base",
-            "Unknown input kind",
-            "unknown op 'window_bg_pointer'",
-            "upgrade your subscription",
-            "user Stop after takeover",
-            "user takeover",
-            "Voice transport disposed",
-            "VS Code",
-            "Web (desktop)",
-            "Web (mobile)",
-            "Why Won't AI",
-            "WIF Config",
-            "Windows",
-            "Workspace + Worktree",
-            "Worktree",
-            "User Data",
-            "microphone capture ended",
-            "Native PDF viewer not supported",
-            "Diff",
-            "Android CLI"
-        ],
-        "cloudTexts": [
-            "Ask anything, @ to mention, / for actions",
-            "Available on paid Google AI Pro and Ultra plans. Not included with your current plan.",
-            "Claude and GPT models",
-            "Five Hour Limit Remaining",
-            "For most deep reasoning and complex problems",
-            "For paid Pro plans, Argon quota is separate. Higher Argon quota (included as part of the larger Gemini quota bucket) is available on Ultra plans.",
-            "For speed and efficiency in execution tasks",
-            "For your hardest, long-horizon tasks",
-            "Gemini Models",
-            "Message subagent, @ to mention, / for actions",
-            "Paid Pro",
-            "Showing the last good view.json; the current file is not valid JSON.",
-            "Showing the last good view.json; the current file is over 64 KB.",
-            "the narrator's view failed (it navigated away)",
-            "this project",
-            "this workspace",
-            "this worktree",
-            "Weekly Limit Remaining",
-            "Within each group, models share a weekly limit and a 5-hour limit. Quota is consumed proportionally to the cost of the tokens. Thus, limits will last longer with shorter tasks or using more cost-effective models. The 5-hour limit smooths out aggregate demand to fairly distribute global capacity across all users, while your weekly limit is tied directly to your individual tier."
-        ],
-        "cloudRulePatterns": [
-            "^You have used some of your (\\d+)-hour limit, it will fully refresh in ([^.]+?)\\.?$",
-            "^You have used some of your weekly limit, it will fully refresh in ([^.]+?)\\.?$",
-            "^Refreshes in (.+?)$",
-            "^You can upgrade to a (.+?) plan to receive higher rate limits\\.?$",
-            "^failed to remove worktree: fatal: '(.+)' is a main working tree: exit status (\\d+)$",
-            "^failed to remove worktree: fatal: '(.+)' is a main working tree$",
-            "^Models within this group: (.+)$",
-            "^Your (\\d+)-hour limit will fully refresh in ([^.]+?)\\.?$",
-            "^Your (\\d+)-hour limit will refresh in ([^.]+?)\\.?$",
-            "^Your weekly limit will fully refresh in ([^.]+?)\\.?$",
-            "^Your weekly limit will refresh in ([^.]+?)\\.?$",
-            "^You have hit your (\\d+)-hour limit, (?:so )?the weekly limit does not currently apply\\.?$",
-            "^You have hit your weekly limit, (?:so )?the (\\d+)-hour limit does not currently apply\\.?$",
-            "^If on a supported paid plan, you can use AI credits in the interim or upgrade to a higher tier\\.?$",
-            "^If on a supported paid plan, you can use AI credits in the interim\\.?$",
-            "^The server could not find the requested (.+)$",
-            "^(.+?) wants to connect to a serial port$",
-            "^Current password for (.+)$",
-            "^New password for (.+)$",
-            "^Confirm new password for (.+)$",
-            "^The SSH config file must be an absolute path \\(got (.+)\\)\\.$",
-            "^The SSH config file must be on one of this computer's drives \\(got (.+)\\)\\.$",
-            "^The SSH config file can't be on a network share \\((.+)\\)\\.$",
-            "^(.+?)\\. Hide plan$",
-            "^(.+?)\\. Show plan$",
-            "^(.+?) that may offload routine steps to (.+?)\\. Same (.+?)-level quality, fewer tokens used\\.$"
-        ],
-        "ignoredTemplates": [
-            "Open ${0}",
-            "Cancel ${0}",
-            "Remove ${0}",
-            "Close ${0}",
-            "Toggle ${0}",
-            "Connect ${0}",
-            "Install ${0}",
-            "View ${0}",
-            "Enable ${0}",
-            "Add ${0}",
-            "Adding ${0}",
-            "Restart ${0}",
-            "Pause ${0}",
-            "Resume ${0}",
-            "Stop ${0}",
-            "Copy ${0}",
-            "Set up ${0}",
-            "More for ${0}",
-            "Open ${0}, ${1}",
-            "Open ${0}, ${1}. ${2}",
-            "${0}. Show in ${1}",
-            "${0} tab",
-            "${0} header",
-            "Delete ${0}",
-            "this ${0}",
-            "in ${0}",
-            "Up ${0}",
-            "Running for ${0}",
-            "Voice Speed, ${0}",
-            "Voice speed, ${0}",
-            "This deletes ${0} (${1}) from your machine. You can't undo this.",
-            "Submit${0}",
-            "Continue${0}",
-            "Disable Word Wrap${0}",
-            "Enable Word Wrap${0}",
-            "from ${0}",
-            "Move ${0} ${1}",
-            "Preview ${0}",
-            "Replace ${0}",
-            "${0} tab, ${1}",
-            "${0} Data",
-            "No ${0} ${1}"
-        ],
-        "ignoredMultiChild": [
-            "{x} See {x}.",
-            "WSL: {x}",
-            "with {x}"
         ]
     }
 }

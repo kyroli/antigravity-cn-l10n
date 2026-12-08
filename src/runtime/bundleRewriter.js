@@ -11,13 +11,18 @@ const OBJ_UI_PROP_KEYS = new Set([
 const OBJ_STRICT_KEYS = new Set(['aria-label', 'placeholder', 'tooltip']);
 const SKIP_TAGS = new Set(['script', 'style', 'path', 'svg', 'code', 'pre', 'symbol', 'defs', 'lineargradient', 'stop']);
 const SCHEMA_SIBLING_KEYS = new Set(['settings', 'prefix', 'hasSections']);
-const TEXT_SLOT_PREFIX = 'AGSLOT';
-const NUMERIC_PROBE_BASE = 99100;
-const NUMERIC_PROBE_GUARD = '9910';
-const RAW_SLOT_PROBES = ['Settings', 'Privacy Policy'];
+const NON_CALL_KEYWORDS = new Set([
+    'return', 'typeof', 'yield', 'await', 'throw', 'case',
+    'delete', 'void', 'new', 'in', 'of', 'instanceof', 'else', 'do', 'export', 'default'
+]);
+const SIMPLE_ESCAPES = Object.assign(Object.create(null), {
+    n: '\n', r: '\r', t: '\t', b: '\b', f: '\f', v: '\v', 0: '\0'
+});
+const JS_ESCAPE_RE = /\\(?:\r\n|\r|\n|u\{([0-9a-fA-F]+)\}|u([0-9a-fA-F]{4})|x([0-9a-fA-F]{2})|([\s\S]))/g;
 const REGEX_PRECEDERS = new Set([
     '', '(', '[', '{', ',', ';', ':', '?', '=', '!', '&', '|', '^', '~', '+', '-', '*', '%', '<', '>',
     '&&', '||', '??', '==', '!=', '===', '!==', '=>',
+    '+=', '-=', '*=', '/=', '%=', '<<=', '>>=', '>>>=', '&=', '|=', '^=',
     'return', 'case', 'throw', 'typeof', 'void', 'delete', 'in', 'of', 'instanceof', 'await', 'yield', 'else', 'do'
 ]);
 
@@ -35,10 +40,19 @@ const escapeTemplateQuasi = str => String(str)
 
 function detectReactIdent(source) {
     if (!source || typeof source !== 'string') return null;
+    const needle = '.createElement(';
+    let pos = source.indexOf(needle);
+    if (pos === -1) return null;
     const counts = new Map();
     const exclude = new Set(['document', '_document', 'doc', 'mainDocument', 'ownerDocument', 'treeAdapter']);
-    for (const match of source.matchAll(/\b([A-Za-z_$][\w$]*)\.createElement\(/g)) {
-        if (!exclude.has(match[1])) counts.set(match[1], (counts.get(match[1]) || 0) + 1);
+    while (pos !== -1) {
+        let start = pos;
+        while (start > 0 && isIdentifierChar(source[start - 1])) start--;
+        if (start < pos && isIdentifierStart(source[start])) {
+            const ident = source.slice(start, pos);
+            if (!exclude.has(ident)) counts.set(ident, (counts.get(ident) || 0) + 1);
+        }
+        pos = source.indexOf(needle, pos + needle.length);
     }
     let bestName = null;
     let bestCount = 0;
@@ -108,27 +122,163 @@ function skipWhitespaceAndComments(source, startIndex, length) {
     return index;
 }
 
-function readOperatorOrPunctuator(source, index) {
-    const threeChar = source.slice(index, index + 3);
-    if (threeChar === '===' || threeChar === '!==') return [threeChar, index + 3];
-    const twoChar = source.slice(index, index + 2);
-    if (twoChar === '&&' || twoChar === '||' || twoChar === '??' || twoChar === '==' || twoChar === '!=' || twoChar === '=>') {
-        return [twoChar, index + 2];
+const CONCAT_INVALID_OPS = new Set([
+    ';', '=', '+=', '-=', '*=', '/=', '%=', '<<=', '>>=', '>>>=', '&=', '|=', '^=',
+    '==', '!=', '===', '!==', '<', '>', '<=', '>=', '=>', '&', '|', '^', '<<', '>>', '>>>'
+]);
+
+function createConcatTracker() {
+    return { invalid: false, expectOperand: true, ternaryDepth: 0, curStart: -1, curEnd: -1, curStr: null, hasNonStr: false, parts: [] };
+}
+
+function resetConcatTracker(tracker) {
+    tracker.invalid = false;
+    tracker.expectOperand = true;
+    tracker.curStart = -1;
+    tracker.curEnd = -1;
+    tracker.curStr = null;
+    tracker.hasNonStr = false;
+    tracker.parts = [];
+}
+
+function pushConcatPart(tracker) {
+    if (tracker.curStart !== -1) {
+        tracker.parts.push({
+            start: tracker.curStart,
+            end: tracker.curEnd,
+            isStr: !tracker.hasNonStr && tracker.curStr !== null,
+            strVal: tracker.curStr
+        });
+        tracker.curStart = -1;
+        tracker.curEnd = -1;
+        tracker.curStr = null;
+        tracker.hasNonStr = false;
     }
-    return [source[index] || '', index + 1];
+}
+
+function addConcatAtom(tracker, start, end, isStr, strVal) {
+    if (!tracker || tracker.invalid) return;
+    if (tracker.curStart === -1) {
+        tracker.curStart = start;
+        tracker.curEnd = end;
+        if (isStr) {
+            tracker.curStr = strVal;
+            tracker.hasNonStr = false;
+        } else {
+            tracker.curStr = null;
+            tracker.hasNonStr = true;
+        }
+    } else {
+        tracker.curEnd = end;
+        tracker.curStr = null;
+        tracker.hasNonStr = true;
+    }
+    tracker.expectOperand = false;
+}
+
+function buildConcatTemplateData(tracker) {
+    if (!tracker || tracker.invalid) return null;
+    pushConcatPart(tracker);
+    const parts = tracker.parts;
+    if (parts.length < 2) return null;
+    const firstStrIdx = parts.findIndex(p => p.isStr);
+    if (firstStrIdx === -1) return null;
+    const normalizedParts = [];
+    if (firstStrIdx > 0) {
+        normalizedParts.push({ start: parts[0].start, end: parts[firstStrIdx - 1].end, isStr: false, strVal: null });
+    }
+    for (let k = firstStrIdx; k < parts.length; k++) normalizedParts.push(parts[k]);
+    if (!normalizedParts.some(p => !p.isStr)) return null;
+    const start = normalizedParts[0].start;
+    const end = normalizedParts[normalizedParts.length - 1].end;
+    if (end - start > 800) return null;
+    const quasis = [];
+    const exprs = [];
+    let curQuasi = '';
+    for (const part of normalizedParts) {
+        if (part.isStr) {
+            curQuasi += part.strVal;
+        } else {
+            quasis.push(curQuasi);
+            exprs.push({ start: part.start, end: part.end });
+            curQuasi = '';
+        }
+    }
+    quasis.push(curQuasi);
+    if (exprs.length === 0 || exprs.length > 6) return null;
+    return { start, end, quasis, exprs, isConcat: true };
+}
+
+function readOperatorOrPunctuator(source, index) {
+    const c0 = source.charCodeAt(index);
+    if (c0 !== c0) return '';
+    const c1 = source.charCodeAt(index + 1);
+    switch (c0) {
+        case 61: // '='
+            if (c1 === 61) return source.charCodeAt(index + 2) === 61 ? '===' : '==';
+            if (c1 === 62) return '=>';
+            return '=';
+        case 33: // '!'
+            if (c1 === 61) return source.charCodeAt(index + 2) === 61 ? '!==' : '!=';
+            return '!';
+        case 62: // '>'
+            if (c1 === 62) {
+                const c2 = source.charCodeAt(index + 2);
+                if (c2 === 62) return source.charCodeAt(index + 3) === 61 ? '>>>=' : '>>>';
+                if (c2 === 61) return '>>=';
+                return '>>';
+            }
+            if (c1 === 61) return '>=';
+            return '>';
+        case 60: // '<'
+            if (c1 === 60) return source.charCodeAt(index + 2) === 61 ? '<<=' : '<<';
+            if (c1 === 61) return '<=';
+            return '<';
+        case 38: // '&'
+            if (c1 === 38) return '&&';
+            if (c1 === 61) return '&=';
+            return '&';
+        case 124: // '|'
+            if (c1 === 124) return '||';
+            if (c1 === 61) return '|=';
+            return '|';
+        case 63: // '?'
+            if (c1 === 63) return '??';
+            if (c1 === 46) return '?.';
+            return '?';
+        case 43: // '+'
+            if (c1 === 43) return '++';
+            if (c1 === 61) return '+=';
+            return '+';
+        case 45: // '-'
+            if (c1 === 45) return '--';
+            if (c1 === 61) return '-=';
+            return '-';
+        case 42: // '*'
+            return c1 === 61 ? '*=' : '*';
+        case 47: // '/'
+            return c1 === 61 ? '/=' : '/';
+        case 37: // '%'
+            return c1 === 61 ? '%=' : '%';
+        case 94: // '^'
+            return c1 === 61 ? '^=' : '^';
+        default:
+            return source[index];
+    }
 }
 
 function decodeJsStringBody(inner) {
     if (!inner || !inner.includes('\\')) return inner;
-    return inner
-        .replace(/\\(?:\r\n|\r|\n)/g, '')
-        .replace(/\\u\{([0-9a-fA-F]+)\}/g, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
-        .replace(/\\u([0-9a-fA-F]{4})|\\x([0-9a-fA-F]{2})/g, (_, uHex, xHex) => String.fromCharCode(parseInt(uHex || xHex, 16)))
-        .replace(/\\(.)/g, (_, ch) => ({ n: '\n', r: '\r', t: '\t', b: '\b', f: '\f', v: '\v', 0: '\0' }[ch] || ch));
-}
-
-function decodeJsString(raw) {
-    return raw && raw.length >= 2 ? decodeJsStringBody(raw.slice(1, -1)) : null;
+    return inner.replace(JS_ESCAPE_RE, (full, cpHex, uHex, xHex, ch) => {
+        if (cpHex !== undefined) {
+            const cp = parseInt(cpHex, 16);
+            return cp <= 0x10FFFF ? String.fromCodePoint(cp) : full;
+        }
+        if (uHex !== undefined) return String.fromCharCode(parseInt(uHex, 16));
+        if (xHex !== undefined) return String.fromCharCode(parseInt(xHex, 16));
+        if (ch !== undefined) return SIMPLE_ESCAPES[ch] || ch;
+        return '';
+    });
 }
 
 function parseTemplateLiteral(source, startIndex, length, collect = false) {
@@ -181,7 +331,8 @@ function parseTemplateLiteral(source, startIndex, length, collect = false) {
                     prev = '}';
                     index++;
                 } else {
-                    [prev, index] = readOperatorOrPunctuator(source, index);
+                    prev = readOperatorOrPunctuator(source, index);
+                    index += prev.length || 1;
                 }
             }
             if (collect) exprs.push({ start: exprStart, end: index });
@@ -195,52 +346,7 @@ function parseTemplateLiteral(source, startIndex, length, collect = false) {
 
 function peekNextToken(source, startIndex, length) {
     const nextIndex = skipWhitespaceAndComments(source, startIndex, length);
-    return nextIndex < length ? readOperatorOrPunctuator(source, nextIndex)[0] : '';
-}
-
-function extractAllJsTemplates(source) {
-    const out = [];
-    const length = source.length;
-    let index = 0;
-    let prevToken = '';
-    while (index < length) {
-        index = skipWhitespaceAndComments(source, index, length);
-        if (index >= length) break;
-        const ch = source[index];
-        if (ch === '"' || ch === "'") {
-            index = skipStringLiteral(source, index, length);
-            prevToken = 'STR';
-            continue;
-        }
-        if (ch === '`') {
-            const start = index;
-            const parsedTpl = parseTemplateLiteral(source, index, length, true);
-            index = parsedTpl.end;
-            prevToken = 'STR';
-            if (parsedTpl.exprs && parsedTpl.exprs.length > 0 && parsedTpl.exprs.length <= 6 && index - start <= 800) {
-                out.push({ start, end: index, quasis: parsedTpl.quasis, exprs: parsedTpl.exprs });
-            }
-            continue;
-        }
-        if (ch === '/' && REGEX_PRECEDERS.has(prevToken)) {
-            index = skipRegexLiteral(source, index, length);
-            prevToken = 'REG';
-            continue;
-        }
-        if (isIdentifierStart(ch)) {
-            const tokenStart = index++;
-            while (index < length && isIdentifierChar(source[index])) index++;
-            prevToken = source.slice(tokenStart, index);
-            continue;
-        }
-        if (ch >= '0' && ch <= '9') {
-            while (index < length && /[0-9a-zA-Z_.]/.test(source[index])) index++;
-            prevToken = 'NUM';
-            continue;
-        }
-        [prevToken, index] = readOperatorOrPunctuator(source, index);
-    }
-    return out;
+    return nextIndex < length ? readOperatorOrPunctuator(source, nextIndex) : '';
 }
 
 function classifyStringSite(frame, prevToken, nextCh) {
@@ -275,13 +381,33 @@ function scanUiSites(source, reactIdent) {
     let prevToken = '';
     let lastIdent = '';
     let afterDot = false;
+    let prevWasMember = false;
 
     const top = () => (stack.length ? stack[stack.length - 1] : null);
-    const stepToken = (token, nextIndex, nextIdent = '') => {
+    const stepToken = (token, nextIndex, nextIdent = '', wasMember = false) => {
         prevToken = token;
         lastIdent = nextIdent;
         afterDot = false;
+        prevWasMember = wasMember;
         index = nextIndex;
+    };
+    const setBraceKey = (frame, key) => {
+        frame.curKey = key;
+        const eligible = !frame.inSkippedSubtree && (frame.isCeProps ? UI_PROP_KEYS.has(key) : OBJ_UI_PROP_KEYS.has(key));
+        frame.keyEligible = eligible;
+        if (eligible) {
+            if (!frame.concat) frame.concat = createConcatTracker();
+            else {
+                resetConcatTracker(frame.concat);
+                frame.concat.ternaryDepth = 0;
+            }
+        }
+        if (!frame.isCeProps) {
+            if (SCHEMA_SIBLING_KEYS.has(key)) frame.hasSchemaKey = true;
+            else if (key === 'draft') frame.reviewMask |= 1;
+            else if (key === 'merged') frame.reviewMask |= 2;
+            else if (key === 'closed') frame.reviewMask |= 4;
+        }
     };
     const finalizeCeArg = frame => {
         if (frame && frame.type === 'ce' && frame.argIdx >= 2 && !frame.curArgHasSlot) {
@@ -293,7 +419,7 @@ function scanUiSites(source, reactIdent) {
     const pushLiteralSite = (frame, siteClass, start, end, val) => {
         const site = { start, end, val, kind: siteClass.kind, key: siteClass.key };
         if (siteClass.kind === 'obj-prop' || siteClass.kind === 'review-state-prop') {
-            frame.pendingObjProps.push(site);
+            (frame.pendingObjProps || (frame.pendingObjProps = [])).push(site);
             return;
         }
         sites.push(site);
@@ -304,6 +430,61 @@ function scanUiSites(source, reactIdent) {
         }
     };
 
+    const pushConcatSite = (frame, siteClass, concatData) => {
+        if (!siteClass || !concatData) return;
+        const templateSite = {
+            start: concatData.start,
+            end: concatData.end,
+            kind: siteClass.kind,
+            key: siteClass.key,
+            quasis: concatData.quasis,
+            exprs: concatData.exprs,
+            isConcat: true
+        };
+        if (siteClass.kind === 'obj-prop') {
+            (frame.pendingObjTpls || (frame.pendingObjTpls = [])).push(templateSite);
+        } else {
+            templateSites.push(templateSite);
+            if (siteClass.kind === 'ce-child' && siteClass.targetCe) {
+                siteClass.targetCe.curArgHasSlot = true;
+                siteClass.targetCe.hasExprSlot = true;
+                siteClass.targetCe.childParts.push({ type: 'slot', text: concatData.quasis.join('1') || '1' });
+            }
+        }
+    };
+    const isConcatEligibleFrame = frame => {
+        if (!frame || frame.inSkippedSubtree) return false;
+        if (frame.type === 'ce') return frame.argIdx >= 2;
+        if (frame.type === 'paren' || frame.type === 'bracket') return Boolean(frame.inCeChild);
+        if (frame.type === 'brace') return frame.keyEligible;
+        return false;
+    };
+    const getConcatSiteClass = frame => {
+        if (!isConcatEligibleFrame(frame)) return null;
+        if (frame.type === 'ce') return { kind: 'ce-child', key: null, targetCe: frame };
+        if (frame.type === 'paren' || frame.type === 'bracket') return { kind: 'ce-child', key: null, targetCe: frame.ceOwner };
+        if (frame.type === 'brace') {
+            return { kind: frame.isCeProps ? 'ce-prop' : 'obj-prop', key: frame.curKey, targetCe: null };
+        }
+        return null;
+    };
+    const finalizeFrameConcat = (frame, allowCollect = true) => {
+        if (!frame?.concat) return;
+        if (allowCollect && isConcatEligibleFrame(frame)) {
+            const data = buildConcatTemplateData(frame.concat);
+            if (data) pushConcatSite(frame, getConcatSiteClass(frame), data);
+        }
+        resetConcatTracker(frame.concat);
+    };
+    const feedFrameConcatAtom = (frame, start, end, isStr, strVal) => {
+        if (!frame?.concat) return;
+        if (!isConcatEligibleFrame(frame)) {
+            frame.concat.invalid = true;
+            return;
+        }
+        addConcatAtom(frame.concat, start, end, isStr, strVal);
+    };
+
     while (index < length) {
         index = skipWhitespaceAndComments(source, index, length);
         if (index >= length) break;
@@ -312,37 +493,54 @@ function scanUiSites(source, reactIdent) {
         if (ch === '"' || ch === "'") {
             const start = index;
             const end = skipStringLiteral(source, index, length);
-            const raw = source.slice(start, end);
             const nextToken = peekNextToken(source, end, length);
             const nextCh = nextToken[0] || '';
-            if (/^(?:===?|!==?|case)$/.test(prevToken) || /^(?:===?|!==?)$/.test(nextToken)) {
-                const comparedVal = decodeJsString(raw);
+            let decodedVal;
+            const getDecoded = () => {
+                if (decodedVal === undefined) {
+                    decodedVal = end - start >= 2 ? decodeJsStringBody(source.slice(start + 1, end - 1)) : null;
+                }
+                return decodedVal;
+            };
+            if (
+                prevToken === '===' || prevToken === '==' || prevToken === '!==' || prevToken === '!=' || prevToken === 'case'
+                || nextToken === '===' || nextToken === '==' || nextToken === '!==' || nextToken === '!='
+            ) {
+                const comparedVal = getDecoded();
                 if (comparedVal !== null) comparedLiterals.add(comparedVal);
             }
             const frame = top();
+            let consumedAsKeyOrTag = false;
             if (frame && frame.type === 'brace' && nextCh === ':' && (prevToken === '{' || prevToken === ',')) {
-                const key = decodeJsString(raw);
-                if (key !== null) {
-                    frame.curKey = key;
-                    frame.siblingKeys?.add(key);
-                }
+                const key = getDecoded();
+                if (key !== null) setBraceKey(frame, key);
+                consumedAsKeyOrTag = true;
             } else if (frame && frame.type === 'ce' && frame.argIdx === 0 && !frame.tagSet) {
-                const tag = (decodeJsString(raw) || '').toLowerCase();
+                const tag = (getDecoded() || '').toLowerCase();
                 if (tag && SKIP_TAGS.has(tag)) {
                     frame.inSkippedSubtree = true;
                     if (tag === 'code') frame.collectFlatOnly = true;
                 }
                 frame.tagSet = true;
+                consumedAsKeyOrTag = true;
             } else if (frame && !frame.inSkippedSubtree) {
                 const siteClass = classifyStringSite(frame, prevToken, nextCh);
-                const val = siteClass ? decodeJsString(raw) : null;
+                const val = siteClass ? getDecoded() : null;
                 if (val) pushLiteralSite(frame, siteClass, start, end, val);
             } else if (frame && frame.type === 'ce' && frame.collectFlatOnly && frame.argIdx >= 2 &&
                 (prevToken === ',' || prevToken === '?' || prevToken === ':') && (nextCh === ',' || nextCh === ')')) {
-                const val = decodeJsString(raw);
+                const val = getDecoded();
                 if (val) {
                     frame.curArgHasSlot = true;
                     frame.childParts.push({ type: 'slot', text: val });
+                }
+            }
+            if (!consumedAsKeyOrTag && frame?.concat) {
+                if (!isConcatEligibleFrame(frame)) {
+                    frame.concat.invalid = true;
+                } else if (!frame.concat.invalid) {
+                    const strVal = frame.concat.curStart === -1 ? (getDecoded() || '') : null;
+                    addConcatAtom(frame.concat, start, end, true, strVal);
                 }
             }
             stepToken('STR', end);
@@ -351,7 +549,8 @@ function scanUiSites(source, reactIdent) {
         if (ch === '`') {
             const start = index;
             const frame = top();
-            const isTagged = prevToken === ')' || prevToken === ']' || isIdentifierStart(prevToken[0] || '');
+            const isTagged = prevToken === ')' || prevToken === ']'
+                || (isIdentifierStart(prevToken[0] || '') && (prevWasMember || !NON_CALL_KEYWORDS.has(prevToken)));
             const mayCollect = Boolean(!isTagged && frame && !frame.inSkippedSubtree && !(frame.type === 'ce' && frame.argIdx === 0));
             const parsedTpl = parseTemplateLiteral(source, index, length, mayCollect);
             if (mayCollect) {
@@ -359,10 +558,17 @@ function scanUiSites(source, reactIdent) {
                 const nextCh = nextToken[0] || '';
                 if (parsedTpl.exprs.length === 0) {
                     const val = parsedTpl.quasis[0] || '';
-                    if (/^(?:===?|!==?|case)$/.test(prevToken) || /^(?:===?|!==?)$/.test(nextToken)) comparedLiterals.add(val);
+                    if (
+                        prevToken === '===' || prevToken === '==' || prevToken === '!==' || prevToken === '!=' || prevToken === 'case'
+                        || nextToken === '===' || nextToken === '==' || nextToken === '!==' || nextToken === '!='
+                    ) {
+                        comparedLiterals.add(val);
+                    }
                     const siteClass = val ? classifyStringSite(frame, prevToken, nextCh) : null;
                     if (siteClass) pushLiteralSite(frame, siteClass, start, parsedTpl.end, val);
+                    feedFrameConcatAtom(frame, start, parsedTpl.end, true, val);
                 } else {
+                    if (frame?.concat) frame.concat.invalid = true;
                     const siteClass = classifyStringSite(frame, prevToken, nextCh);
                     if (siteClass) {
                         const templateSite = {
@@ -374,7 +580,7 @@ function scanUiSites(source, reactIdent) {
                             exprs: parsedTpl.exprs
                         };
                         if (siteClass.kind === 'obj-prop') {
-                            frame.pendingObjTpls.push(templateSite);
+                            (frame.pendingObjTpls || (frame.pendingObjTpls = [])).push(templateSite);
                         } else {
                             templateSites.push(templateSite);
                             if (siteClass.kind === 'ce-child' && siteClass.targetCe) {
@@ -385,12 +591,16 @@ function scanUiSites(source, reactIdent) {
                         }
                     }
                 }
+            } else if (frame?.concat) {
+                frame.concat.invalid = true;
             }
             stepToken('STR', parsedTpl.end);
             continue;
         }
         if (ch === '/' && REGEX_PRECEDERS.has(prevToken)) {
-            stepToken('REG', skipRegexLiteral(source, index, length));
+            const end = skipRegexLiteral(source, index, length);
+            feedFrameConcatAtom(top(), index, end, false, null);
+            stepToken('REG', end);
             continue;
         }
         if (isIdentifierStart(ch)) {
@@ -398,21 +608,39 @@ function scanUiSites(source, reactIdent) {
             while (index < length && isIdentifierChar(source[index])) index++;
             const ident = source.slice(tokenStart, index);
             const frame = top();
+            let consumedAsKey = false;
             if (frame && frame.type === 'brace' && (prevToken === '{' || prevToken === ',') && peekNextToken(source, index, length) === ':') {
-                frame.curKey = ident;
-                frame.siblingKeys?.add(ident);
+                setBraceKey(frame, ident);
+                consumedAsKey = true;
             }
-            stepToken(ident, index, afterDot ? `${lastIdent}.${ident}` : ident);
+            if (!consumedAsKey && frame) {
+                if (ident === 'in' || ident === 'instanceof') {
+                    if (frame.concat) frame.concat.invalid = true;
+                } else {
+                    const isPrefixKw = ident === 'typeof' || ident === 'void' || ident === 'delete' || ident === 'await' || ident === 'yield' || ident === 'new';
+                    feedFrameConcatAtom(frame, tokenStart, index, false, null);
+                    if (isPrefixKw && frame.concat) frame.concat.expectOperand = true;
+                }
+            }
+            stepToken(ident, index, afterDot ? `${lastIdent}.${ident}` : ident, afterDot);
             continue;
         }
         if (ch >= '0' && ch <= '9') {
+            const numStart = index;
             while (index < length && /[0-9a-zA-Z_.]/.test(source[index])) index++;
+            feedFrameConcatAtom(top(), numStart, index, false, null);
             stepToken('NUM', index);
             continue;
         }
         if (ch === '.') {
             afterDot = true;
             prevToken = '.';
+            prevWasMember = false;
+            const frame = top();
+            if (frame?.concat) {
+                addConcatAtom(frame.concat, index, index + 1, false, null);
+                frame.concat.expectOperand = true;
+            }
             index++;
             continue;
         }
@@ -424,6 +652,7 @@ function scanUiSites(source, reactIdent) {
             if (isCe) {
                 stack.push({
                     type: 'ce',
+                    openPos: index,
                     argIdx: 0,
                     tagSet: false,
                     inSkippedSubtree,
@@ -432,19 +661,25 @@ function scanUiSites(source, reactIdent) {
                     hasExprSlot: false,
                     hasLiteral: false,
                     curArgHasSlot: false,
-                    flatText: ''
+                    flatText: '',
+                    concat: createConcatTracker()
                 });
-            } else if (prevToken === ')' || prevToken === ']' || isIdentifierStart(prevToken[0] || '')) {
-                stack.push({ type: 'call', inSkippedSubtree, inCeChild: false, ceOwner: null });
+            } else if (
+                prevToken === ')' || prevToken === ']'
+                || (isIdentifierStart(prevToken[0] || '') && (prevWasMember || !NON_CALL_KEYWORDS.has(prevToken)))
+            ) {
+                stack.push({ type: 'call', openPos: index, inSkippedSubtree, inCeChild: false, ceOwner: null, concat: null });
             } else {
                 const inCeChild = Boolean(
                     parentFrame && ((parentFrame.type === 'ce' && parentFrame.argIdx >= 2) || parentFrame.inCeChild) && !inSkippedSubtree
                 );
                 stack.push({
                     type: 'paren',
+                    openPos: index,
                     inSkippedSubtree,
                     inCeChild,
-                    ceOwner: parentFrame?.type === 'ce' ? parentFrame : parentFrame?.ceOwner || null
+                    ceOwner: parentFrame?.type === 'ce' ? parentFrame : parentFrame?.ceOwner || null,
+                    concat: inCeChild ? createConcatTracker() : null
                 });
             }
             stepToken('(', index + 1);
@@ -453,15 +688,13 @@ function scanUiSites(source, reactIdent) {
         if (ch === ')') {
             const frame = top();
             if (frame && (frame.type === 'ce' || frame.type === 'call' || frame.type === 'paren')) {
+                const nextTokAfterClose = peekNextToken(source, index + 1, length);
+                const isMemberOrCall = nextTokAfterClose === '.' || nextTokAfterClose === '?.' || nextTokAfterClose === '(' || nextTokAfterClose === '[';
+                if (frame.concat) finalizeFrameConcat(frame, !isMemberOrCall);
                 if (frame.type === 'ce') finalizeCeArg(frame);
                 stack.pop();
                 if (frame.type === 'ce') {
                     frame.flatText = frame.childParts.map(part => (part.type === 'lit' ? part.site.val : part.text)).join('');
-                    if (frame.hasExprSlot) {
-                        frame.childParts.forEach(part => {
-                            if (part.type === 'lit') part.site.inMultiChild = true;
-                        });
-                    }
                     if (!frame.inSkippedSubtree && frame.childParts.length >= 2 && (frame.hasExprSlot || frame.argIdx >= 3) && frame.hasLiteral) {
                         elementFrames.push(frame);
                     }
@@ -472,6 +705,10 @@ function scanUiSites(source, reactIdent) {
                         outer.childParts.push({ type: 'slot', text: frame.flatText || '1', childCe: frame });
                     }
                 }
+                const outerFrame = top();
+                if (outerFrame && frame.openPos !== undefined) {
+                    feedFrameConcatAtom(outerFrame, frame.openPos, index + 1, false, null);
+                }
             }
             stepToken(')', index + 1);
             continue;
@@ -479,14 +716,19 @@ function scanUiSites(source, reactIdent) {
         if (ch === '{') {
             const parentFrame = top();
             const isCeProps = Boolean(parentFrame && parentFrame.type === 'ce' && parentFrame.argIdx === 1 && !parentFrame.inSkippedSubtree);
+            const inSkippedSubtree = Boolean(parentFrame?.inSkippedSubtree);
             stack.push({
                 type: 'brace',
+                openPos: index,
                 isCeProps,
-                inSkippedSubtree: Boolean(parentFrame?.inSkippedSubtree),
+                inSkippedSubtree,
                 curKey: null,
-                siblingKeys: isCeProps ? null : new Set(),
-                pendingObjProps: isCeProps ? null : [],
-                pendingObjTpls: isCeProps ? null : []
+                keyEligible: false,
+                hasSchemaKey: false,
+                reviewMask: 0,
+                pendingObjProps: null,
+                pendingObjTpls: null,
+                concat: null
             });
             stepToken('{', index + 1);
             continue;
@@ -494,22 +736,29 @@ function scanUiSites(source, reactIdent) {
         if (ch === '}') {
             const frame = top();
             if (frame && frame.type === 'brace') {
+                if (frame.concat) finalizeFrameConcat(frame, true);
                 stack.pop();
-                if (!frame.isCeProps && (frame.pendingObjProps.length > 0 || frame.pendingObjTpls.length > 0)) {
-                    const isSchema = Array.from(SCHEMA_SIBLING_KEYS).some(key => frame.siblingKeys.has(key));
-                    const isReviewStateMap = frame.siblingKeys.has('draft')
-                        && frame.siblingKeys.has('merged')
-                        && frame.siblingKeys.has('closed');
-                    for (const site of frame.pendingObjProps) {
-                        if (site.kind === 'review-state-prop') {
-                            if (isReviewStateMap) objPropCandidates.push(site);
-                        } else if (!(isSchema && site.key === 'title')) {
-                            objPropCandidates.push(site);
+                if (!frame.isCeProps && (frame.pendingObjProps || frame.pendingObjTpls)) {
+                    const isSchema = frame.hasSchemaKey;
+                    const isReviewStateMap = frame.reviewMask === 7;
+                    if (frame.pendingObjProps) {
+                        for (const site of frame.pendingObjProps) {
+                            if (site.kind === 'review-state-prop') {
+                                if (isReviewStateMap) objPropCandidates.push(site);
+                            } else if (!(isSchema && site.key === 'title')) {
+                                objPropCandidates.push(site);
+                            }
                         }
                     }
-                    for (const templateSite of frame.pendingObjTpls) {
-                        if (!(isSchema && templateSite.key === 'title')) objTplCandidates.push(templateSite);
+                    if (frame.pendingObjTpls) {
+                        for (const templateSite of frame.pendingObjTpls) {
+                            if (!(isSchema && templateSite.key === 'title')) objTplCandidates.push(templateSite);
+                        }
                     }
+                }
+                const outerFrame = top();
+                if (outerFrame && frame.openPos !== undefined) {
+                    feedFrameConcatAtom(outerFrame, frame.openPos, index + 1, false, null);
                 }
             }
             stepToken('}', index + 1);
@@ -523,30 +772,86 @@ function scanUiSites(source, reactIdent) {
             );
             stack.push({
                 type: 'bracket',
+                openPos: index,
                 inSkippedSubtree,
                 inCeChild,
-                ceOwner: parentFrame?.type === 'ce' ? parentFrame : parentFrame?.ceOwner || null
+                ceOwner: parentFrame?.type === 'ce' ? parentFrame : parentFrame?.ceOwner || null,
+                concat: inCeChild ? createConcatTracker() : null
             });
             stepToken('[', index + 1);
             continue;
         }
         if (ch === ']') {
-            if (top()?.type === 'bracket') stack.pop();
+            const frame = top();
+            if (frame?.type === 'bracket') {
+                const nextTokAfterClose = peekNextToken(source, index + 1, length);
+                const isMemberOrCall = nextTokAfterClose === '.' || nextTokAfterClose === '?.' || nextTokAfterClose === '(' || nextTokAfterClose === '[';
+                if (frame.concat) finalizeFrameConcat(frame, !isMemberOrCall);
+                stack.pop();
+                const outerFrame = top();
+                if (outerFrame && frame.openPos !== undefined) {
+                    feedFrameConcatAtom(outerFrame, frame.openPos, index + 1, false, null);
+                }
+            }
             stepToken(']', index + 1);
             continue;
         }
         if (ch === ',') {
             const frame = top();
+            if (frame?.concat) {
+                finalizeFrameConcat(frame, true);
+                frame.concat.ternaryDepth = 0;
+            }
             if (frame?.type === 'ce') {
                 finalizeCeArg(frame);
                 frame.argIdx++;
                 frame.curArgHasSlot = false;
             }
-            if (frame?.type === 'brace') frame.curKey = null;
+            if (frame?.type === 'brace') {
+                frame.curKey = null;
+                frame.keyEligible = false;
+            }
             stepToken(',', index + 1);
             continue;
         }
-        const [token, nextIndex] = readOperatorOrPunctuator(source, index);
+        if (ch === '+' && source[index + 1] !== '+' && source[index + 1] !== '=') {
+            const frame = top();
+            if (frame?.concat && isConcatEligibleFrame(frame)) {
+                if (!frame.concat.invalid && !frame.concat.expectOperand && frame.concat.curStart !== -1) {
+                    pushConcatPart(frame.concat);
+                    frame.concat.expectOperand = true;
+                } else {
+                    addConcatAtom(frame.concat, index, index + 1, false, null);
+                    frame.concat.expectOperand = true;
+                }
+            }
+            stepToken('+', index + 1);
+            continue;
+        }
+        const token = readOperatorOrPunctuator(source, index);
+        const nextIndex = index + (token.length || 1);
+        const frame = top();
+        if (frame?.concat) {
+            if (token === '?') {
+                frame.concat.ternaryDepth++;
+                finalizeFrameConcat(frame, false);
+            } else if (token === '&&') {
+                finalizeFrameConcat(frame, false);
+            } else if (token === ':') {
+                const allowBranch = frame.type !== 'brace' || frame.concat.ternaryDepth > 0;
+                if (frame.concat.ternaryDepth > 0) frame.concat.ternaryDepth--;
+                finalizeFrameConcat(frame, allowBranch);
+            } else if (token === '||' || token === '??') {
+                finalizeFrameConcat(frame, false);
+            } else if (CONCAT_INVALID_OPS.has(token)) {
+                frame.concat.invalid = true;
+            } else if (token === '-' && !frame.concat.expectOperand && frame.concat.parts.some(p => p.isStr)) {
+                frame.concat.invalid = true;
+            } else {
+                addConcatAtom(frame.concat, index, nextIndex, false, null);
+                if (token !== '++' && token !== '--') frame.concat.expectOperand = true;
+            }
+        }
         stepToken(token, nextIndex);
     }
 
@@ -556,7 +861,45 @@ function scanUiSites(source, reactIdent) {
     for (const templateSite of objTplCandidates) templateSites.push(templateSite);
     sites.sort((a, b) => a.start - b.start);
     templateSites.sort((a, b) => a.start - b.start);
-    return { sites, tplSites: templateSites, ceFrames: elementFrames, comparedLiterals };
+    return { sites, tplSites: templateSites, ceFrames: elementFrames };
+}
+
+function stripOuterParens(expr) {
+    let inner = expr.trim();
+    while (inner.startsWith('(') && inner.endsWith(')')) {
+        let depth = 0;
+        let matchedEnd = true;
+        for (let i = 0; i < inner.length; i++) {
+            const ch = inner[i];
+            if (ch === '"' || ch === "'") {
+                i = skipStringLiteral(inner, i, inner.length) - 1;
+                continue;
+            }
+            if (ch === '(') depth++;
+            else if (ch === ')') {
+                depth--;
+                if (depth === 0 && i < inner.length - 1) {
+                    matchedEnd = false;
+                    break;
+                }
+            }
+        }
+        if (!matchedEnd || depth !== 0) break;
+        inner = inner.slice(1, -1).trim();
+    }
+    return inner;
+}
+
+function expandStringTernaryExpr(exprCode) {
+    if (!exprCode || typeof exprCode !== 'string') return null;
+    let inner = exprCode.trim();
+    if (inner.startsWith('${') && inner.endsWith('}')) {
+        inner = inner.slice(2, -1).trim();
+    }
+    inner = stripOuterParens(inner);
+    const ternary = inner.match(/^(?:[^?]|\?\.)+\?\s*(["'])((?:\\.|(?!\1)[^\\])*)\1\s*:\s*(["'])((?:\\.|(?!\3)[^\\])*)\3\s*$/);
+    if (!ternary) return null;
+    return [decodeJsStringBody(ternary[2]), decodeJsStringBody(ternary[4])];
 }
 
 function isTechnicalTemplate(quasis) {
@@ -573,75 +916,63 @@ function isEnglishPluralSuffixPair(pair) {
     return (first === '' && (second === 's' || second === 'es')) || (second === '' && (first === 's' || first === 'es'));
 }
 
-function countResidualAsciiWords(templateCode) {
-    if (typeof templateCode !== 'string') return Infinity;
-    const inner = templateCode.slice(1, -1).replace(/\$\{(?:[^{}]|\{[^{}]*\})*\}/g, ' ');
-    return (inner.match(/[A-Za-z]{2,}/g) || []).length;
+function buildTemplateLookupKey(quasis, normalize) {
+    return normalize(quasis.join('\u0001')).toLowerCase();
 }
 
-function interpolateTranslatedTemplate(translated, slotTokens, exprSources) {
-    const placements = [];
-    for (let k = 0; k < slotTokens.length; k++) {
-        const token = slotTokens[k];
-        const pos = translated.indexOf(token);
-        if (pos === -1 || translated.indexOf(token, pos + token.length) !== -1) return null;
-        placements.push({ pos, len: token.length, rawExpr: exprSources[k] });
-    }
-    placements.sort((a, b) => a.pos - b.pos);
-    for (let k = 1; k < placements.length; k++) {
-        if (placements[k].pos < placements[k - 1].pos + placements[k - 1].len) return null;
-    }
+function renderTemplatePlan(plan, exprSources) {
+    if (!plan || !Array.isArray(plan.s) || !Array.isArray(plan.o)) return null;
+    if (plan.o.some(slotIdx => slotIdx < 0 || slotIdx >= exprSources.length)) return null;
     let output = '`';
-    let cursor = 0;
-    for (const placement of placements) {
-        output += escapeTemplateQuasi(translated.slice(cursor, placement.pos)) + placement.rawExpr;
-        cursor = placement.pos + placement.len;
+    for (let i = 0; i < plan.o.length; i++) {
+        output += escapeTemplateQuasi(plan.s[i]) + exprSources[plan.o[i]];
     }
-    return output + escapeTemplateQuasi(translated.slice(cursor)) + '`';
+    return output + escapeTemplateQuasi(plan.s[plan.o.length] || '') + '`';
 }
 
-function rewriteTemplateSite(templateSite, source, translator) {
-    if (isTechnicalTemplate(templateSite.quasis)) return null;
-    const exprSources = templateSite.exprs.map(expr => source.slice(expr.start, expr.end));
-    const canUseNumericProbe = !templateSite.quasis.some(quasi => quasi.includes(NUMERIC_PROBE_GUARD));
+function applyInnerEdits(source, rangeStart, rangeEnd, sortedEdits) {
+    let lo = 0;
+    let hi = sortedEdits.length;
+    while (lo < hi) {
+        const mid = (lo + hi) >>> 1;
+        if (sortedEdits[mid][0] < rangeStart) lo = mid + 1;
+        else hi = mid;
+    }
+    let parts = null;
+    let cursor = rangeStart;
+    for (let i = lo; i < sortedEdits.length; i++) {
+        const [start, end, replacement] = sortedEdits[i];
+        if (start >= rangeEnd) break;
+        if (end > rangeEnd || start < cursor) continue;
+        if (!parts) parts = [];
+        parts.push(source.slice(cursor, start), replacement);
+        cursor = end;
+    }
+    if (!parts) return source.slice(rangeStart, rangeEnd);
+    parts.push(source.slice(cursor, rangeEnd));
+    return parts.join('');
+}
 
-    // 当 pluralPairs 非空时同时探测单复数两分支并要求译文一致，以安全折叠多余的英文复数后缀三元表达式
-    const probeTemplate = (keptIndices, pluralPairs, makeToken, checkRaw) => {
-        const tokens = keptIndices.map((_, j) => makeToken(j));
-        const tokenByOrigIdx = new Map();
-        keptIndices.forEach((origIdx, j) => tokenByOrigIdx.set(origIdx, tokens[j]));
+function insertSortedEdit(sortedEdits, edit) {
+    let lo = 0;
+    let hi = sortedEdits.length;
+    while (lo < hi) {
+        const mid = (lo + hi) >>> 1;
+        const cur = sortedEdits[mid];
+        if (cur[0] < edit[0] || (cur[0] === edit[0] && cur[1] > edit[1])) lo = mid + 1;
+        else hi = mid;
+    }
+    sortedEdits.splice(lo, 0, edit);
+}
 
-        const buildKey = (branchIdx, probePos = -1, probeVal = '') => {
-            let key = '';
-            for (let idx = 0; idx < templateSite.quasis.length; idx++) {
-                key += templateSite.quasis[idx];
-                if (idx < templateSite.exprs.length) {
-                    if (pluralPairs && pluralPairs[idx]) key += pluralPairs[idx][branchIdx];
-                    else if (probePos !== -1 && keptIndices[probePos] === idx) key += probeVal;
-                    else key += tokenByOrigIdx.get(idx);
-                }
-            }
-            return key;
-        };
-
-        const key0 = buildKey(0);
-        const trans0 = translator.translateString(key0);
-        if (!trans0 || trans0 === key0) return null;
-        if (pluralPairs) {
-            const key1 = buildKey(1);
-            const trans1 = translator.translateString(key1);
-            if (!trans1 || trans1 === key1 || trans0 !== trans1) return null;
-        }
-        if (checkRaw) {
-            for (let j = 0; j < keptIndices.length; j++) {
-                for (const probe of RAW_SLOT_PROBES) {
-                    const probeKey = buildKey(0, j, probe);
-                    const probeTrans = translator.translateString(probeKey);
-                    if (probeTrans && probeTrans !== probeKey && !probeTrans.includes(probe)) return false;
-                }
-            }
-        }
-        return interpolateTranslatedTemplate(trans0, tokens, keptIndices.map(idx => exprSources[idx]));
+function rewriteTemplateSite(templateSite, source, staticTemplateIndex, normalize, innerEdits) {
+    if (!staticTemplateIndex || isTechnicalTemplate(templateSite.quasis)) return null;
+    const rawExprSources = templateSite.exprs.map(expr => source.slice(expr.start, expr.end));
+    const buildExprSources = () => {
+        const patched = innerEdits && innerEdits.length > 0
+            ? templateSite.exprs.map(expr => applyInnerEdits(source, expr.start, expr.end, innerEdits))
+            : rawExprSources;
+        return templateSite.isConcat ? patched.map(expr => `\${${expr}}`) : patched;
     };
 
     const lead = (templateSite.quasis[0] || '').match(/^\s*/)[0];
@@ -652,47 +983,49 @@ function rewriteTemplateSite(templateSite, source, translator) {
             : code
     );
 
-    const pluralPairs = exprSources.map(exprCode => {
+    const lookupPlan = quasis => {
+        const key = buildTemplateLookupKey(quasis, normalize);
+        return key && Object.prototype.hasOwnProperty.call(staticTemplateIndex, key)
+            ? staticTemplateIndex[key]
+            : null;
+    };
+
+    const pluralPairs = rawExprSources.map(exprCode => {
         const pair = expandStringTernaryExpr(exprCode);
         return isEnglishPluralSuffixPair(pair) ? pair : null;
     });
     if (pluralPairs.some(Boolean)) {
-        const keptIndices = [];
-        for (let idx = 0; idx < templateSite.exprs.length; idx++) {
-            if (!pluralPairs[idx]) keptIndices.push(idx);
+        const buildFoldedQuasis = branchIdx => {
+            const out = [templateSite.quasis[0]];
+            for (let idx = 0; idx < templateSite.exprs.length; idx++) {
+                if (pluralPairs[idx]) {
+                    out[out.length - 1] += pluralPairs[idx][branchIdx] + templateSite.quasis[idx + 1];
+                } else {
+                    out.push(templateSite.quasis[idx + 1]);
+                }
+            }
+            return out;
+        };
+        const plan0 = lookupPlan(buildFoldedQuasis(0));
+        const plan1 = lookupPlan(buildFoldedQuasis(1));
+        if (plan0 && plan1 && JSON.stringify(plan0) === JSON.stringify(plan1)) {
+            const exprSources = buildExprSources();
+            const keptExprSources = [];
+            for (let idx = 0; idx < exprSources.length; idx++) {
+                if (!pluralPairs[idx]) keptExprSources.push(exprSources[idx]);
+            }
+            return applyTrim(renderTemplatePlan(plan0, keptExprSources));
         }
-        const numericFolded = canUseNumericProbe
-            ? probeTemplate(keptIndices, pluralPairs, j => String(NUMERIC_PROBE_BASE + j), false)
-            : null;
-        if (typeof numericFolded === 'string') return applyTrim(numericFolded);
-        const slotFolded = probeTemplate(keptIndices, pluralPairs, j => `${TEXT_SLOT_PREFIX}${j}`, true);
-        if (slotFolded === false) return null;
-        if (typeof slotFolded === 'string') return applyTrim(slotFolded);
     }
 
-    const allIndices = templateSite.exprs.map((_, idx) => idx);
-    const slotResult = probeTemplate(allIndices, null, i => `${TEXT_SLOT_PREFIX}${i}`, true);
-    if (slotResult === false) return null;
-    const numericResult = canUseNumericProbe
-        ? probeTemplate(allIndices, null, i => String(NUMERIC_PROBE_BASE + i), false)
-        : null;
-
-    let hit = null;
-    if (typeof slotResult === 'string' && typeof numericResult === 'string') {
-        hit = countResidualAsciiWords(numericResult) < countResidualAsciiWords(slotResult) ? numericResult : slotResult;
-    } else {
-        hit = typeof slotResult === 'string' ? slotResult : (typeof numericResult === 'string' ? numericResult : null);
-    }
-    return applyTrim(hit);
+    const plan = lookupPlan(templateSite.quasis);
+    return plan ? applyTrim(renderTemplatePlan(plan, buildExprSources())) : null;
 }
 
 function applyFragmentNodeReplacement(val, rule, translator) {
     for (const replacement of rule.replacements) {
         const match = val.match(replacement.matchRe);
         if (!match) continue;
-        if (replacement.normalizeEllipsis) {
-            return replacement.replace.replace('$1', (val.includes('...') || val.includes('…')) ? '...' : '');
-        }
         let output = replacement.replace;
         for (let groupIndex = match.length - 1; groupIndex >= 1; groupIndex--) {
             let groupVal = match[groupIndex] ?? '';
@@ -732,6 +1065,19 @@ function rewriteBundleSource(source, translator, config = {}) {
         ? translator.norm
         : (str => String(str || '').replace(/[\s\u00A0\u2009\u202F]+/g, ' ').trim());
     const lowerExclude = new Set((config?.lowerWordsExclude || []).map(word => String(word).toLowerCase()));
+    const staticTemplateIndex = config?.staticTemplateIndex || null;
+    const protectedAttrsMap = new Map();
+    for (const [attrName, vals] of Object.entries(config?.protectedAttrs || {})) {
+        if (Array.isArray(vals) && vals.length > 0) {
+            protectedAttrsMap.set(attrName.toLowerCase(), new Set(vals.map(v => String(v))));
+        }
+    }
+    const contextOverrideMap = new Map();
+    for (const rule of config?.contextOverrides || []) {
+        if (rule && rule.kind && rule.match && rule.replace) {
+            contextOverrideMap.set(`${rule.kind}\0${rule.key || ''}\0${rule.match}`, rule.replace);
+        }
+    }
     const fragmentRules = (config?.fragmentPatterns || [])
         .filter(rule => rule && !rule.containerSelector && rule.containerPattern)
         .map(rule => ({
@@ -740,7 +1086,6 @@ function rewriteBundleSource(source, translator, config = {}) {
             replacements: (rule.nodeReplacements || []).map(replacement => ({
                 matchRe: new RegExp(replacement.match, 'i'),
                 replace: replacement.replace,
-                normalizeEllipsis: Boolean(replacement.normalizeEllipsis),
                 formatAll: replacement.formatGroups === true,
                 formatGroupSet: Array.isArray(replacement.formatGroups) ? new Set(replacement.formatGroups) : null
             }))
@@ -783,22 +1128,14 @@ function rewriteBundleSource(source, translator, config = {}) {
         if (site.handledByFragment) {
             replacementText = site.fragmentReplacement;
         } else if (/[a-zA-Z]/.test(site.val)) {
-            if (site.key === 'aria-label' && site.val.trim() === 'Cancel') continue;
-            if (site.kind === 'obj-prop') {
-                const trimmed = site.val.trim();
-                if (lowerExclude.has(trimmed.toLowerCase()) || (!OBJ_STRICT_KEYS.has(site.key) && /^[a-z0-9_-]+$/.test(trimmed))) continue;
-            }
             const trimmedVal = site.val.trim();
-            let translated = null;
-            if (site.kind === 'ce-child' && trimmedVal === 'View') {
-                translated = '查看';
-            } else if (site.kind === 'ce-prop' && site.key === 'aria-label' && trimmedVal === 'Header') {
-                translated = '标题栏';
-            } else if (site.kind === 'review-state-prop' && trimmedVal === 'Open') {
-                translated = '开放';
-            } else {
-                translated = translator.translateString(site.val);
+            if (site.key && protectedAttrsMap.get(String(site.key).toLowerCase())?.has(trimmedVal)) continue;
+            if (site.kind === 'obj-prop') {
+                if (lowerExclude.has(trimmedVal.toLowerCase()) || (!OBJ_STRICT_KEYS.has(site.key) && /^[a-z0-9_-]+$/.test(trimmedVal))) continue;
             }
+            const overrideTrans = contextOverrideMap.get(`${site.kind}\0${site.key || ''}\0${trimmedVal}`)
+                || contextOverrideMap.get(`${site.kind}\0\0${trimmedVal}`);
+            const translated = overrideTrans || translator.translateString(site.val);
             if (translated && translated !== site.val) {
                 replacementText = site.val.match(/^\s*/)[0] + translated + site.val.match(/\s*$/)[0];
             }
@@ -808,22 +1145,30 @@ function rewriteBundleSource(source, translator, config = {}) {
             uniqueOriginals.add(site.val);
         }
     }
-    for (const templateSite of templateSites) {
-        const rewrittenTemplate = rewriteTemplateSite(templateSite, source, translator);
+    const sortedEdits = edits.slice().sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+    const orderedTemplateSites = templateSites.length > 1
+        ? templateSites.slice().sort((a, b) => (a.end - a.start) - (b.end - b.start))
+        : templateSites;
+    for (const templateSite of orderedTemplateSites) {
+        const rewrittenTemplate = rewriteTemplateSite(templateSite, source, staticTemplateIndex, normalize, sortedEdits);
         if (rewrittenTemplate) {
-            edits.push([templateSite.start, templateSite.end, rewrittenTemplate]);
+            const tplEdit = [templateSite.start, templateSite.end, rewrittenTemplate];
+            edits.push(tplEdit);
+            insertSortedEdit(sortedEdits, tplEdit);
             uniqueOriginals.add(templateSite.quasis.join('${}'));
             rewrittenTemplateSites++;
         }
     }
-    edits.sort((a, b) => a[0] - b[0]);
+    edits.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
 
     const parts = [];
     let cursor = 0;
+    let appliedEdits = 0;
     for (const [start, end, replacement] of edits) {
         if (start < cursor) continue;
         parts.push(source.slice(cursor, start), replacement);
         cursor = end;
+        appliedEdits++;
     }
     parts.push(
         source.slice(cursor),
@@ -835,7 +1180,7 @@ function rewriteBundleSource(source, translator, config = {}) {
         code: parts.join(''),
         stats: {
             reactIdent,
-            rewrittenSites: edits.length,
+            rewrittenSites: appliedEdits,
             fragmentSites,
             templateSites: rewrittenTemplateSites,
             uniqueOriginals: uniqueOriginals.size,
@@ -844,114 +1189,12 @@ function rewriteBundleSource(source, translator, config = {}) {
     };
 }
 
-function isPartialMultiChildFragment(str) {
-    if (!str || /^[a-z.,?!;:—–·)\]]/.test(str) || /[(\-,]$/.test(str)) return true;
-    if (!/[:.?!)]$/.test(str)) {
-        if (str.split(/\s+/).length <= 2) return true;
-        if (/(?:\b(?:to|by|with|of|for|in|on|at|from|as|and|or|the|a|an|our|your|their|its|is|are|was|were)|#)$/i.test(str)) return true;
-    }
-    return false;
-}
-
-function extractReactUiStrings(source, normalizeFn, filterFn) {
-    const out = new Map();
-    const reactIdent = detectReactIdent(source);
-    if (!reactIdent) return out;
-    const normalize = typeof normalizeFn === 'function' ? normalizeFn : (str => String(str || '').trim());
-    for (const site of scanUiSites(source, reactIdent).sites) {
-        const norm = normalize(site.val);
-        if (!norm || (site.kind === 'ce-child' && site.inMultiChild && isPartialMultiChildFragment(norm))) continue;
-        if (typeof filterFn === 'function' && !filterFn(norm)) continue;
-        let tags = out.get(norm);
-        if (!tags) {
-            tags = new Set();
-            out.set(norm, tags);
-        }
-        tags.add(site.kind === 'ce-child' ? 'ce:child' : (site.kind === 'ce-prop' ? `ce:prop:${site.key}` : `obj:prop:${site.key}`));
-    }
-    return out;
-}
-
-function expandStringTernaryExpr(exprCode) {
-    const match = exprCode.match(/^\$\{(?:[^?]|\?\.)+\?\s*(["'])((?:\\.|(?!\1)[^\\])*)\1\s*:\s*(["'])((?:\\.|(?!\3)[^\\])*)\3\s*\}$/);
-    if (!match) return null;
-    return [decodeJsStringBody(match[2]), decodeJsStringBody(match[4])];
-}
-
-function extractReactUiTemplates(source, normalizeFn) {
-    const out = new Map();
-    const reactIdent = detectReactIdent(source);
-    if (!reactIdent) return [];
-    const normalize = typeof normalizeFn === 'function' ? normalizeFn : (str => String(str || '').trim());
-    for (const templateSite of scanUiSites(source, reactIdent).tplSites) {
-        if (isTechnicalTemplate(templateSite.quasis)) continue;
-        const exprSources = templateSite.exprs.map(expr => source.slice(expr.start, expr.end));
-        const raw = templateSite.quasis.map((quasi, idx) => (idx < exprSources.length ? `${quasi}${exprSources[idx]}` : quasi)).join('');
-        const templateKey = normalize(
-            templateSite.quasis.map((quasi, idx) => (idx < templateSite.exprs.length ? `${quasi}\${${idx}}` : quasi)).join('')
-        );
-        if (!templateKey || out.has(templateKey)) continue;
-
-        let variants = [''];
-        for (let idx = 0; idx < templateSite.quasis.length; idx++) {
-            const quasi = templateSite.quasis[idx];
-            if (idx < exprSources.length) {
-                const ternaryChoices = expandStringTernaryExpr(exprSources[idx]);
-                const choices = ternaryChoices || ['SampleName', '5'];
-                const next = [];
-                for (const prefix of variants) {
-                    for (const choice of choices) next.push(prefix + quasi + choice);
-                    if (next.length > 16) break;
-                }
-                variants = next;
-            } else {
-                variants = variants.map(variant => variant + quasi);
-            }
-        }
-        const sims = Array.from(new Set(variants.map(normalize).filter(Boolean)));
-        out.set(templateKey, {
-            templateKey,
-            sims,
-            kind: templateSite.kind,
-            key: templateSite.key || '',
-            raw
-        });
-    }
-    return Array.from(out.values());
-}
-
-function extractReactUiMultiChild(source, normalizeFn) {
-    const reactIdent = detectReactIdent(source);
-    if (!reactIdent) return [];
-    const normalize = typeof normalizeFn === 'function' ? normalizeFn : (str => String(str || '').trim());
-    const out = [];
-    const seen = new Set();
-    for (const ceFrame of scanUiSites(source, reactIdent).ceFrames) {
-        const flat = normalize(ceFrame.flatText);
-        if (!flat || !/[a-zA-Z]{2,}/.test(flat)) continue;
-        const lits = ceFrame.childParts.filter(part => part.type === 'lit').map(part => part.site.val);
-        const alphaJoined = normalize(lits.join(' '));
-        const words = alphaJoined.split(/\s+/).filter(Boolean);
-        if (words.length < 2 && lits.length === 1 && !/[()/:?!.]/.test(alphaJoined)) continue;
-        const slotView = normalize(ceFrame.childParts.map(part => (part.type === 'lit' ? part.site.val : '{x}')).join(''));
-        if (seen.has(slotView)) continue;
-        seen.add(slotView);
-        out.push({
-            flat,
-            slotView,
-            lits,
-            nestedLits: collectElementLiteralSites(ceFrame, true).map(site => site.val)
-        });
-    }
-    return out;
-}
-
 module.exports = {
     detectReactIdent,
-    extractAllJsTemplates,
-    expandStringTernaryExpr,
     rewriteBundleSource,
-    extractReactUiStrings,
-    extractReactUiTemplates,
-    extractReactUiMultiChild
+    isTechnicalTemplate,
+    UI_PROP_KEYS,
+    OBJ_UI_PROP_KEYS,
+    SKIP_TAGS,
+    SCHEMA_SIBLING_KEYS
 };

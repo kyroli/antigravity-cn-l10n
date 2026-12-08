@@ -17,7 +17,7 @@ const STATIC_MANAGED_FILES = [
     'Antigravity-L10n.bat',
     'Antigravity-Restore.bat',
     'src/asar.js',
-    'src/fragmentCompiler.js',
+    'src/templateCompiler.js',
     'src/patcher.js',
     'src/updater.js',
     'src/utils.js'

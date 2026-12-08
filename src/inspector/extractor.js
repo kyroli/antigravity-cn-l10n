@@ -1,5 +1,5 @@
 const utils = require('../utils');
-const bundleRewriter = require('../runtime/bundleRewriter');
+const astAnalyzer = require('./astAnalyzer');
 
 const DISALLOWED_CHAR_RE = /[^\x20-\x7E\u00A0\u00A9\u00B0\u00B7\u2013\u2014\u2018-\u201D\u2022\u2026\u2190-\u2193\u2195\u2197\u21BB\u2303\u2318\u2325\u21E7\u23CE\u26A0\u2713\uFE0F]/;
 const TW_BRACKET_SRC = '\\[(?:[^\\[\\]]|\\[[^\\]]*\\])*\\]';
@@ -46,6 +46,7 @@ const REJECT_PATTERNS = [
     /^(?:bad (?:nonce|device key)|no device proof|the device key must be\b|busy: another pairing prompt is open)/,
     /^(?:done\.\w+|rpc \w+|modifiers)\s+must be\b|^(?:stderr|stdout line)\s+(?:exceeds|is not valid JSON)\b|^(?:script run aborted|user Stop|lease ended|actuator (?:client stopped|transport closed)|ActuatorService unimplemented|result exceeds limits|Browser did not answer Browser\.getVersion)$/,
     /^(?:Desktop Hub|Closed|Inactive|Agents pane Stop|live preview unavailable: agy-desktop-rtc is not installed|No open local browser host|Capture session failed|Session closed while opening|Unknown session|WebRTC SDP negotiation failed|WebRTC tab capture APIs unavailable|Remote-control command failed|RPC call failed|Method not found|Failed to stop agent browser|(?:Browser control action|Take control) failed|Navigation rejected|Open failed|[a-z][a-zA-Z0-9]*Service is not available|Limit the number of macro expansions to the specified number.+)$/,
+    /^(?:title|aria-label|placeholder|alt|class|id|role|data-[a-z-]+)="[^"]*"$/i,
     CODE_SYNTAX_RE,
     TAILWIND_TOKEN_RE
 ];
@@ -121,160 +122,25 @@ function isLikelyUserFacingText(str) {
     return true;
 }
 
-function unescapeJsString(rawStr) {
-    return String(rawStr || '')
-        .replace(/\\u\{([0-9a-fA-F]+)\}/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
-        .replace(/\\u([0-9a-fA-F]{4})|\\x([0-9a-fA-F]{2})/g, (_, u, x) => String.fromCharCode(parseInt(u || x, 16)))
-        .replace(/\\(.)/g, (_, ch) => ({ n: '\n', r: '\r', t: '\t', b: '\b', f: '\f', v: '\v', 0: '\0' }[ch] || ch));
-}
-
-const INTERNAL_NOISE_RE = /(\bthrow new (?:Error|TypeError|RangeError)|(?<!\.)\b(?:console|main_\d+\.default)\.(?:log|warn|error|info|debug)|\b(?:opts\.log\?\.|this\.(?:log(?:Warn|Info|Debug)?|abandon|protocolViolation|killAndFail|failAll|resync|teardownWindow|tabGoneOrFailed|sendCommandWithAck)|logRejection|checkName|toFailure|stopAll|stopAllComputerAgents|errRes|failOffer|failFrame|failCmd|purge|must|die)|(?<!\.)\b(?:failure|fail)(?=\s*\()|\breject\s*\(\s*new Error|\bnew (?:CdpError|ConnectError))\s*\((?:[^()'"`]|'[^'\\\r\n]*(?:\\.[^'\\\r\n]*)*'|"[^"\\\r\n]*(?:\\.[^"\\\r\n]*)*"|`[^`\\\r\n]*(?:\\.[^`\\\r\n]*)*`|\([^()'"`]*\))*\)/g;
-
-function stripBundledNoiseBlocks(content) {
-    if (!content) return '';
-    return utils.foldAdjacentJsStrings(utils.cleanInjectedPatches(content))
-        .replace(/\/\*[\s\S]{0,600}?Kiel University[\s\S]*?\.ELK\.default;/g, '')
-        .replace(/"vscode:\/\/schemas\/workbench-colors"[\s\S]*?"vscode:\/\/schemas\/token-styling"[\s\S]{0,1500}?terminal\."\+[a-zA-Z0-9_$]+\);/g, '')
-        .replace(/\b[a-zA-Z0-9_$]+\(\s*[a-zA-Z0-9_$]+\s*,\s*"([A-Z][a-zA-Z]+)"\s*,\s*"([a-z][a-zA-Z]+)"\s*\)/g, (m, a, b) => a.toLowerCase() === b.toLowerCase() ? 'null' : m)
-        .replace(/\|\|"the app"/g, '||""')
-        .replace(INTERNAL_NOISE_RE, (_, head) => `${head}()`)
-        .replace(/\bActuatorStatus\.[A-Z_]+,\s*detail:\s*(['"])(?:\\.|(?!\1)[^\\\r\n])*\1/g, 'ActuatorStatus.INTERNAL');
+function analyzeJsWithFilter(content, options = {}) {
+    return astAnalyzer.analyzeJs(content, {
+        normalizeFn: utils.normalizeText,
+        textFilterFn: isLikelyUserFacingText,
+        ...options
+    });
 }
 
 function extractStringsFromJs(content) {
-    const strings = new Set();
-    if (!content) return strings;
-    content = stripBundledNoiseBlocks(content);
-
-    const len = content.length;
-    let index = 0;
-    let inQuote = null;
-    let strStart = -1;
-    let inRegex = false;
-    let inCharClass = false;
-    let inLineComment = false;
-    let inBlockComment = false;
-
-    while (index < len) {
-        const ch = content[index];
-        if (ch === '\\' && (inQuote || inRegex)) {
-            index += (content[index + 1] === '\r' && content[index + 2] === '\n') ? 3 : 2;
-            continue;
-        }
-        if (inLineComment) {
-            if (ch === '\n') inLineComment = false;
-            index++;
-            continue;
-        }
-        if (inBlockComment) {
-            if (ch === '*' && content[index + 1] === '/') {
-                inBlockComment = false;
-                index += 2;
-                continue;
-            }
-            index++;
-            continue;
-        }
-        if (inQuote) {
-            if (ch === inQuote) {
-                const normStr = utils.normalizeText(unescapeJsString(content.slice(strStart, index)));
-                if (isLikelyUserFacingText(normStr)) strings.add(normStr);
-                inQuote = null;
-            } else if (inQuote !== '`' && ch === '\n') {
-                inQuote = null;
-            }
-            index++;
-            continue;
-        }
-        if (inRegex) {
-            if (ch === '[' && !inCharClass) inCharClass = true;
-            else if (ch === ']' && inCharClass) inCharClass = false;
-            else if (ch === '/' && !inCharClass) inRegex = false;
-            else if (ch === '\n') {
-                inRegex = false;
-                inCharClass = false;
-            }
-            index++;
-            continue;
-        }
-        if (ch === '/' && content[index + 1] === '/') {
-            inLineComment = true;
-            index += 2;
-            continue;
-        }
-        if (ch === '/' && content[index + 1] === '*') {
-            inBlockComment = true;
-            index += 2;
-            continue;
-        }
-        if (ch === '"' || ch === "'" || ch === '`') {
-            inQuote = ch;
-            strStart = index + 1;
-            index++;
-            continue;
-        }
-        if (ch === '/') {
-            let prevIdx = index - 1;
-            while (prevIdx >= 0 && /\s/.test(content[prevIdx])) prevIdx--;
-            if (prevIdx >= 0) {
-                const prevChar = content[prevIdx];
-                let isRegexStart = '(=:[!&|?{};\n,+-*<>~^%'.includes(prevChar);
-                if (!isRegexStart && /[a-zA-Z]/.test(prevChar)) {
-                    let wordStart = prevIdx;
-                    while (wordStart >= 0 && /[a-zA-Z]/.test(content[wordStart])) wordStart--;
-                    if (/^(?:return|case|yield|await|typeof|void|delete|in|instanceof)$/.test(content.slice(wordStart + 1, prevIdx + 1))) {
-                        isRegexStart = true;
-                    }
-                }
-                if (isRegexStart) {
-                    inRegex = true;
-                    inCharClass = false;
-                }
-            }
-        }
-        index++;
-    }
-    return strings;
+    return analyzeJsWithFilter(content, { collectTemplates: false, collectUi: false }).strings;
 }
 
 function extractHighConfidenceUiStrings(content) {
-    const candidates = new Map();
-    if (!content) return candidates;
-    content = stripBundledNoiseBlocks(content);
-
-    const recordCandidate = (raw, tag) => {
-        const norm = utils.normalizeText(unescapeJsString(raw));
-        if (isLikelyUserFacingText(norm)) {
-            if (!candidates.has(norm)) candidates.set(norm, new Set());
-            candidates.get(norm).add(tag);
-        }
-    };
-
-    const uiPropRe = /(?:\b(label|title|placeholder|description|message|detail|buttonLabel|emptyMessage|tooltip|subtitle|heading)|"aria-label"|'aria-label')\s*:\s*(["'])((?:\\.|(?!\2)[^\\\r\n]){2,400})\2/g;
-    let m;
-    while ((m = uiPropRe.exec(content))) {
-        recordCandidate(m[3], `prop:${m[1] || 'aria-label'}`);
-    }
-
-    const reactIdent = bundleRewriter.detectReactIdent(content);
-    if (reactIdent) {
-        for (const [norm, tags] of bundleRewriter.extractReactUiStrings(content, utils.normalizeText, isLikelyUserFacingText).entries()) {
-            if (!candidates.has(norm)) candidates.set(norm, new Set());
-            const set = candidates.get(norm);
-            for (const t of tags) set.add(t);
-        }
-    } else {
-        const jsxSoleTextRe = /\.createElement\((?:[a-zA-Z0-9_$.]+|"(?:span|div|p|button|label|a|strong|em|h[1-6]|li|td|th|option)")\s*,\s*(?:null|\{[^()]{0,300}\})\s*,\s*(["'])([A-Z](?:\\.|(?!\1)[^\\\r\n]){1,200})\1\s*\)/g;
-        while ((m = jsxSoleTextRe.exec(content))) {
-            recordCandidate(m[2], 'jsx:text');
-        }
-    }
-    return candidates;
+    return analyzeJsWithFilter(content, { collectStrings: false, collectTemplates: false, collectUi: true }).uiStrings;
 }
 
 module.exports = {
     isLikelyUserFacingText,
+    analyzeJsWithFilter,
     extractStringsFromJs,
-    extractHighConfidenceUiStrings,
-    stripBundledNoiseBlocks
+    extractHighConfidenceUiStrings
 };

@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "repo": "kyroli/antigravity-cn-l10n",
   "branch": "main",
-  "targetVersion": "2.38.0",
-  "revision": "04e37d7e0454",
+  "targetVersion": "2.39.0",
+  "revision": "2868c252a7d3",
   "files": {
     "Antigravity-L10n.bat": {
       "sha256": "d02b19f7a3397c229f50835adb3420b490a5c9f074b7da0d5fb7168c3d99e8c9",
@@ -14,32 +14,36 @@
       "size": 745
     },
     "dicts/agents.json": {
-      "sha256": "83d23dfe9a5597109985ad70270ee75aacb9f7fc08df13c5025cbefe30a0e1fc",
-      "size": 52428
+      "sha256": "27bcb2e6d98a6c3317328a2d523aef16d19fd02ae76c4a33b3d6359f4417907f",
+      "size": 60905
     },
     "dicts/common.json": {
-      "sha256": "1063a56917445c4faab06d1233b71b79946f9864023d8f267241269544460ed3",
-      "size": 326906
+      "sha256": "60dc4cbdcdd40c169dd20085ae912bfcf14e4c7e0a460e622740924d48a61e66",
+      "size": 332104
     },
     "dicts/config.json": {
-      "sha256": "ecba9576d14a6072480db76f26f54c9174d39fd082685b61cfb2321dba87dc28",
-      "size": 46640
+      "sha256": "1f3de811ef4d512e7599e39a8340396c35f15d6e129ba8ba2acbd41109d20574",
+      "size": 26975
     },
     "dicts/fragments.json": {
-      "sha256": "8cd86a81b10139c4a5de57631b3645911335fea2416e9c189f0cb6cfac5445b1",
-      "size": 15694
+      "sha256": "82c0a22756ec8c02beb182c4bdad8d32283b10ca8c4956f0f9c4f13853caaae3",
+      "size": 9937
     },
     "dicts/menus.json": {
-      "sha256": "da6c4e2e7d07cf3e755cc8b131c6ea7d366689d38daff3007468da0f843ccc3d",
-      "size": 20808
+      "sha256": "48a3ab2c4c9d52d8bbc64af90301d2c33e931783410e32126508add15233d057",
+      "size": 20861
     },
     "dicts/rules.json": {
-      "sha256": "fd1df6714590d797ac3008ae6fd540dbdf82490900ae4a9c6318cf9ca95ea528",
-      "size": 138577
+      "sha256": "b28a1ef252f952df8461892b23338bb256f6d1fa479fbbce613b2cc8fc5100d4",
+      "size": 50608
+    },
+    "dicts/templates.json": {
+      "sha256": "3a4eb7d50f6d3aa868ec9dca3c59e22efd1f90fa0345e9cd67e7a1e17ce4df10",
+      "size": 74215
     },
     "package.json": {
-      "sha256": "062e371590ff7a7581a0900368e5f910ce4634d4a95ac694fc3f836f0167f85b",
-      "size": 519
+      "sha256": "e70e5cf839c61242272ce799c7a65c20d10abfd1dfeb70ec2c60f8eb1150ae90",
+      "size": 619
     },
     "patch.js": {
       "sha256": "43bcc28bd6bfa5c315e669b780075640010cbd86f8165e67a93ac037d2304b9c",
@@ -49,41 +53,41 @@
       "sha256": "532b2331df221edcb85bdff2566e96ad478ab3504d1fa82a1e999c949f9813d7",
       "size": 11663
     },
-    "src/fragmentCompiler.js": {
-      "sha256": "0ba5b79adb9052296523879a1c78eb7e7aa6c62683a42c2919da309c435bd4be",
-      "size": 10800
-    },
     "src/patcher.js": {
-      "sha256": "89f8fdea1f604e888217b5973264b20d054724d7bf8039cf42a0ff1bfcd09bab",
-      "size": 13891
+      "sha256": "764e6090bdf2b32be886d96a5fbbc9babe5ab3b5d22d2052fc6d18c595ab4568",
+      "size": 14906
     },
     "src/runtime/bundleProxy.js": {
       "sha256": "017533057670e652967d91387527b80bdb01d68be2fa9a975cb585a5f51287e4",
       "size": 8671
     },
     "src/runtime/bundleRewriter.js": {
-      "sha256": "094af7c2978acef10f0c42bbb8eeca8ee6d4a0d9bbd6da495aee42091d89a0b9",
-      "size": 42598
+      "sha256": "6f6edacf7d048dc1e635d0d80e716155c77462a951b4623a9b481b1373845424",
+      "size": 51602
     },
     "src/runtime/dom.js": {
-      "sha256": "8504c047278f4f934877901d3bbd5da777575d8bb6846c1b7f81f4e7d9bd175c",
-      "size": 19892
+      "sha256": "b861e01275ebe708d90f5cc3c1eafc97b88dc48db21ea62094c237710618ddc8",
+      "size": 21956
     },
     "src/runtime/main.js": {
-      "sha256": "3c8baa19776740a2110e85a4116ac03df49ccae962938d2c3e5f09024f34f1b3",
-      "size": 18775
+      "sha256": "1488d44f64b2cd406b66ceef6775d317dcd3ff9b02fb71d343183b3d6656742c",
+      "size": 19851
     },
     "src/runtime/translator.js": {
-      "sha256": "3030927f36890559c1eff1574214a54f642937e86b2bdfa0922984a49599a22e",
-      "size": 14382
+      "sha256": "bd0da0469d6e0a0bb3dd507f3bc552b9d48143c39ce4f3952d0a07bc0e8686ff",
+      "size": 16510
+    },
+    "src/templateCompiler.js": {
+      "sha256": "e9629198dc5d43e5afcaf3cd2507750551c77fb24d846305a90d42607e088d2f",
+      "size": 25803
     },
     "src/updater.js": {
-      "sha256": "8c7e63219ed3a470bc21d9c2f10fa84930030191a1b3976c8c59fc25c7859b8d",
+      "sha256": "f5ade597a598b26ac99b37949114a8a353e141ab416ca124bd0d5d64ae706fd9",
       "size": 17123
     },
     "src/utils.js": {
-      "sha256": "1e011ff06ee4c84cf81be40da6e82e333b1406a00009e68f1e02ff997da8fd3a",
-      "size": 16272
+      "sha256": "52617d43c33b415ea6ffc1eb08aae0deed82e925514cf397d9ff793f4f045a07",
+      "size": 16781
     }
   }
 }

@@ -13,7 +13,6 @@ const HTML_ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", apos:
 const PK_SIG = Buffer.from([0x50, 0x4b, 0x03, 0x04]);
 
 function extractEmbeddedAssetsFromBinary(buf) {
-    let combined = '';
     const zipFiles = [];
     for (let idx = 0; (idx = buf.indexOf(PK_SIG, idx)) !== -1; idx += 4) {
         if (idx + 30 > buf.length) break;
@@ -44,12 +43,10 @@ function extractEmbeddedAssetsFromBinary(buf) {
             data = buf.subarray(dataStart, dataStart + compSize);
         }
         if (data) {
-            const content = data.toString('utf8');
-            combined += content + '\n';
-            zipFiles.push({ filename, ext, content });
+            zipFiles.push({ filename, ext, content: data.toString('utf8') });
         }
     }
-    return { combined, zipFiles };
+    return { zipFiles };
 }
 
 function extractMcpStrings(mcpData, { includeItemTitles = true } = {}) {
@@ -231,36 +228,51 @@ function walkSidecarFiles(dir, onFile) {
     }
 }
 
-function readBuiltinSidecarRaw(pluginsDir) {
-    let raw = '';
-    if (!pluginsDir || !fs.existsSync(pluginsDir)) return raw;
-    for (const pluginEntry of fs.readdirSync(pluginsDir, { withFileTypes: true })) {
-        const sidecarsRoot = pluginEntry.isDirectory() ? path.join(pluginsDir, pluginEntry.name, 'sidecars') : null;
-        if (sidecarsRoot && fs.existsSync(sidecarsRoot)) {
-            walkSidecarFiles(sidecarsRoot, (_full, _rel, _ext, content) => {
-                raw += content + '\n';
-            });
-        }
-    }
-    return raw;
-}
-
-function scanBuiltinSidecars(pluginsDir) {
+function inspectBuiltinSidecars(pluginsDir, options = {}) {
+    const { collectTemplates = true } = options;
     const sidecars = {};
-    if (!pluginsDir || !fs.existsSync(pluginsDir)) return sidecars;
+    const rawChunks = [];
+    const jsAnalyses = [];
+    if (!pluginsDir || !fs.existsSync(pluginsDir)) {
+        return { sidecars, raw: '', jsAnalyses };
+    }
     for (const pluginEntry of fs.readdirSync(pluginsDir, { withFileTypes: true })) {
         const sidecarsRoot = pluginEntry.isDirectory() ? path.join(pluginsDir, pluginEntry.name, 'sidecars') : null;
         if (!sidecarsRoot || !fs.existsSync(sidecarsRoot)) continue;
         for (const sidecarEntry of fs.readdirSync(sidecarsRoot, { withFileTypes: true })) {
+            const fullEntry = path.join(sidecarsRoot, sidecarEntry.name);
+            if (sidecarEntry.isFile()) {
+                const ext = path.extname(sidecarEntry.name).toLowerCase();
+                if (!['.js', '.mjs', '.html', '.htm'].includes(ext)) continue;
+                const content = fs.readFileSync(fullEntry, 'utf8');
+                rawChunks.push(content);
+                if (collectTemplates && (ext === '.js' || ext === '.mjs')) {
+                    jsAnalyses.push(extractor.analyzeJsWithFilter(content, {
+                        collectStrings: false,
+                        collectTemplates: true,
+                        collectUi: false
+                    }));
+                }
+                continue;
+            }
             if (!sidecarEntry.isDirectory()) continue;
             const key = `${pluginEntry.name}/${sidecarEntry.name}`;
-            const dir = path.join(sidecarsRoot, sidecarEntry.name);
             const files = {};
             const union = new Set();
-            walkSidecarFiles(dir, (_full, rel, ext, content) => {
-                const strs = (ext === '.html' || ext === '.htm')
-                    ? extractStringsFromHtml(content)
-                    : extractor.extractStringsFromJs(content);
+            walkSidecarFiles(fullEntry, (_full, rel, ext, content) => {
+                rawChunks.push(content);
+                let strs;
+                if (ext === '.html' || ext === '.htm') {
+                    strs = extractStringsFromHtml(content);
+                } else {
+                    const analysis = extractor.analyzeJsWithFilter(content, {
+                        collectStrings: true,
+                        collectTemplates,
+                        collectUi: false
+                    });
+                    strs = analysis.strings;
+                    if (collectTemplates) jsAnalyses.push(analysis);
+                }
                 files[rel] = Array.from(strs).sort(utils.naturalCompare);
                 for (const str of strs) union.add(str);
             });
@@ -269,7 +281,15 @@ function scanBuiltinSidecars(pluginsDir) {
             }
         }
     }
-    return sidecars;
+    return {
+        sidecars,
+        raw: rawChunks.length > 0 ? rawChunks.join('\n') + '\n' : '',
+        jsAnalyses
+    };
+}
+
+function scanBuiltinSidecars(pluginsDir) {
+    return inspectBuiltinSidecars(pluginsDir, { collectTemplates: false }).sidecars;
 }
 
 module.exports = {
@@ -279,6 +299,6 @@ module.exports = {
     openEphemeralMarketplace,
     scanBuiltinSkills,
     extractStringsFromHtml,
-    readBuiltinSidecarRaw,
+    inspectBuiltinSidecars,
     scanBuiltinSidecars
 };

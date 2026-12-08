@@ -11,7 +11,7 @@ function buildFrameScript(data = {}) {
     const frameRules = Array.isArray(data.frameExtraRules) && data.frameExtraRules.length
         ? [...data.frameExtraRules, ...(data.rules || [])]
         : (data.rules || []);
-    const { frame: _frame, ...cleanCfg } = data.frameConfig || {};
+    const cleanCfg = data.frameConfig || {};
     const safeJson = v => JSON.stringify(v).replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
     const serializedDict = `new Map(${safeJson(Object.entries(frameDict))})`;
     return `(() => {
@@ -62,6 +62,14 @@ function installMainHooks(electron, translator, extraOpts) {
             };
         }
 
+        function setItemMeta(item, prop, value) {
+            if (Object.prototype.hasOwnProperty.call(item, prop)) {
+                item[prop] = value;
+            } else {
+                Object.defineProperty(item, prop, { value, writable: true, configurable: true });
+            }
+        }
+
         function wrapMenuItemClick(item, rawLabel, translatedLabel) {
             if (typeof item.click !== 'function' || item.click._l10nWrapped) return;
             const origClick = item.click;
@@ -70,7 +78,8 @@ function installMainHooks(electron, translator, extraOpts) {
                     const proxy = new Proxy(menuItem, {
                         get(target, prop) {
                             if (prop === 'label') {
-                                return target.label === translatedLabel ? (target._rawLabel || rawLabel) : target.label;
+                                const activeTranslated = target._l10nLabel !== undefined ? target._l10nLabel : translatedLabel;
+                                return activeTranslated && target.label === activeTranslated ? (target._rawLabel || rawLabel) : target.label;
                             }
                             return target[prop];
                         }
@@ -89,12 +98,18 @@ function installMainHooks(electron, translator, extraOpts) {
                 const item = items[i];
                 if (!item || typeof item !== 'object') continue;
                 if (typeof item.label === 'string' && item.label) {
-                    const rawLabel = item._rawLabel || item.label;
-                    const trans = translator.translateMenuLabel(item.label);
-                    if (trans && trans !== item.label) {
-                        item._rawLabel = rawLabel;
-                        item.label = trans;
-                        wrapMenuItemClick(item, rawLabel, trans);
+                    if (!(item._l10nLabel && item.label === item._l10nLabel)) {
+                        const rawLabel = item.label;
+                        const trans = translator.translateMenuLabel(rawLabel);
+                        if (trans && trans !== rawLabel) {
+                            setItemMeta(item, '_rawLabel', rawLabel);
+                            setItemMeta(item, '_l10nLabel', trans);
+                            item.label = trans;
+                            wrapMenuItemClick(item, rawLabel, trans);
+                        } else if (item._l10nLabel) {
+                            setItemMeta(item, '_rawLabel', rawLabel);
+                            setItemMeta(item, '_l10nLabel', null);
+                        }
                     }
                 }
                 if (Array.isArray(item.submenu)) translateTemplateItems(item.submenu);
@@ -127,13 +142,16 @@ function installMainHooks(electron, translator, extraOpts) {
                 const item = menu.items[i];
                 if (!item) continue;
                 if (typeof item.label === 'string' && item.label) {
-                    if (!item._rawLabel) {
-                        Object.defineProperty(item, '_rawLabel', { value: item.label, writable: true });
-                    }
-                    const trans = translator.translateMenuLabel(item.label) || translator.translateMenuLabel(item._rawLabel);
-                    if (trans && item.label !== trans) {
-                        item.label = trans;
-                        wrapMenuItemClick(item, item._rawLabel, trans);
+                    if (!(item._l10nLabel && item.label === item._l10nLabel)) {
+                        setItemMeta(item, '_rawLabel', item.label);
+                        const trans = translator.translateMenuLabel(item.label);
+                        if (trans && trans !== item.label) {
+                            setItemMeta(item, '_l10nLabel', trans);
+                            item.label = trans;
+                            wrapMenuItemClick(item, item._rawLabel, trans);
+                        } else {
+                            setItemMeta(item, '_l10nLabel', null);
+                        }
                     }
                 }
                 if (item.submenu) translateLiveMenuItems(item.submenu);
@@ -349,13 +367,13 @@ function installFromAsar(electron) {
     if (!electron || electron._agL10nInstalled) return;
     const data = require('./data.json');
 
-    const hubCfg = data.hubConfig || {};
+    const { staticTemplateIndex: _sti, contextOverrides: _co, ...rendererHubCfg } = data.hubConfig || {};
     const { ipcMain } = electron;
     if (ipcMain && typeof ipcMain.on === 'function') {
         const bootPayloadJson = JSON.stringify({
             allDict: data.allDict || {},
             rules: data.rules || [],
-            hubConfig: hubCfg
+            hubConfig: rendererHubCfg
         });
         ipcMain.on('ag-l10n-boot', event => {
             event.returnValue = bootPayloadJson;
@@ -363,15 +381,15 @@ function installFromAsar(electron) {
     }
 
     const translatorCfg = {
-        lowerWordsExclude: hubCfg.lowerWordsExclude || [],
-        protectedFiles: hubCfg.protectedFiles || [],
-        toolStatVerbs: hubCfg.toolStatVerbs,
-        toolStatNouns: hubCfg.toolStatNouns,
+        lowerWordsExclude: rendererHubCfg.lowerWordsExclude || [],
+        protectedFiles: rendererHubCfg.protectedFiles || [],
+        toolStatVerbs: rendererHubCfg.toolStatVerbs,
+        toolStatNouns: rendererHubCfg.toolStatNouns,
         enableLongPrefixLookup: false
     };
 
-    const menuTranslator = createTranslator(data.menusDict || {}, data.rules || [], translatorCfg);
     const allTranslator = createTranslator(data.allDict || {}, data.rules || [], translatorCfg);
+    const menuTranslator = createTranslator(data.menusDict || {}, allTranslator.compiledRules, translatorCfg);
 
     let cachedFrameScript = null;
     const getFrameScript = () => {
@@ -385,7 +403,7 @@ function installFromAsar(electron) {
         onAppReadyExtra: () => {
             bundleProxy.installBundleProxy(electron, {
                 translator: allTranslator,
-                hubConfig: hubCfg,
+                hubConfig: data.hubConfig || {},
                 dictsHash: data.dictsHash || '0',
                 bundleRewriter
             });

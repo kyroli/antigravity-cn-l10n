@@ -3,6 +3,21 @@ const path = require('path');
 const vm = require('vm');
 const utils = require('../utils');
 const bundleRewriter = require('../runtime/bundleRewriter');
+const templateCompiler = require('../templateCompiler');
+const astAnalyzer = require('./astAnalyzer');
+const extractor = require('./extractor');
+
+let acornModule = null;
+function getAcorn() {
+    if (!acornModule) {
+        try {
+            acornModule = require('acorn');
+        } catch {
+            throw new Error('缺少开发依赖 acorn，请先在项目根目录运行 npm install');
+        }
+    }
+    return acornModule;
+}
 
 const BACKREF_RE = /(?:^|[^\\])(?:\\\\)*\\[1-9]/;
 
@@ -11,8 +26,8 @@ const ALLOWED_TEMPLATE_TECH_WORDS = new Set([
     'jpg', 'json', 'jwt', 'localhost', 'mfa', 'oauth', 'oidc', 'pat', 'pdf', 'png', 'rpc', 'sdk',
     'sql', 'ssh', 'ssl', 'sso', 'svg', 'tcp', 'tls', 'udp', 'uri', 'url', 'utc', 'xml', 'wsl',
     'acl', 'ai', 'app', 'bot', 'ci', 'cd', 'cpu', 'cron', 'dev', 'dll', 'env', 'exe', 'git', 'gpu',
-    'hook', 'hooks', 'ide', 'id', 'io', 'kb', 'linux', 'llm', 'log', 'mac', 'macos', 'mb', 'gb', 'ms',
-    'os', 'pr', 'pro', 'qr', 'ram', 'repo', 'root', 'tar', 'tz', 'ui', 'ux', 'vm', 'vps', 'vs', 'v2', 'v3',
+    'hid', 'hook', 'hooks', 'ide', 'id', 'io', 'ip', 'kb', 'kib', 'linux', 'llm', 'log', 'mac', 'macos', 'mb', 'mib', 'gb', 'ms',
+    'os', 'pr', 'pro', 'px', 'qr', 'ram', 'repo', 'root', 'tar', 'tz', 'uac', 'ui', 'ux', 'usb', 'vm', 'vps', 'vs', 'v2', 'v3',
     'web', 'windows', 'zip',
     'calc', 'cel', 'hex', 'hsl', 'rgb', 'var', 'latex', 'mermaid',
     'alt', 'cmd', 'ctrl', 'enter', 'escape', 'go', 'n', 'ok', 'shift', 'tab', 'to', 'faq',
@@ -82,8 +97,25 @@ function loadExistingTranslations() {
             if (normKey) translated.add(normKey.toLowerCase());
         }
     }
-    const ruleEntries = validateRegexRules(utils.loadRules(), 'rules.json');
-    return { rawByFile, translated, rules: ruleEntries.map(rule => rule.regex), ruleEntries };
+    const templatesObj = utils.loadTemplates();
+    if (!templatesObj || typeof templatesObj !== 'object' || Array.isArray(templatesObj)) {
+        throw new Error('词典 templates.json 必须为 JSON 对象');
+    }
+    const rawRules = utils.loadRules();
+    const { templateEntries, mergedRules } = templateCompiler.compileAndMergeRules(templatesObj, rawRules);
+    const staticTemplateIndex = templateCompiler.buildStaticTemplateIndex(templateEntries);
+    const ruleEntries = validateRegexRules(mergedRules, 'compiledRules');
+    return {
+        rawByFile,
+        templatesObj,
+        templateEntries,
+        staticTemplateIndex,
+        rawRules,
+        mergedRules,
+        translated,
+        rules: ruleEntries.map(rule => rule.regex),
+        ruleEntries
+    };
 }
 
 function writeSortedDictFile(dictFile, dictObj) {
@@ -108,7 +140,7 @@ function logAuditList(items, warnMsg, okMsg, formatItem) {
 }
 
 function auditAndCleanDictionaries(currentGlobalCorpus, oldGlobalCorpus, options = {}) {
-    const { prune = false, loaded = null } = options;
+    const { loaded = null } = options;
     const state = loaded || loadExistingTranslations();
     const dictData = state.rawByFile || loadRawDictionaries();
 
@@ -150,30 +182,16 @@ function auditAndCleanDictionaries(currentGlobalCorpus, oldGlobalCorpus, options
 
     logAuditList(redundancies, '大小写或跨文件重复词条', '词典无大小写或跨文件重复', item => `[${item.file}] "${item.key}" (${item.reason})`);
     logAuditList(deadKeys, '恒等空转死键 (key === value)', '词典无恒等死键', item => `[${item.file}] "${item.key}"`);
-    console.log(`  [统计] 静态词条总数 ${totalEntries} 条（命中当前提取语料 ${coveredInCorpus} 条），正则规则 ${state.ruleEntries.length} 条`);
+    console.log(`  [统计] 静态词条总数 ${totalEntries} 条（命中当前提取语料 ${coveredInCorpus} 条），声明式模板 ${Object.keys(state.templatesObj || {}).length} 条，正则规则 ${state.rawRules ? state.rawRules.length : state.ruleEntries.length} 条`);
 
-    let pruned = false;
     if (dictHits.length > 0) {
         logAuditList(dictHits, '疑似已废弃词条', '', hit => `[${hit.file}] "${hit.key}" (${hit.reason})`);
-        if (prune) {
-            const touched = new Set();
-            for (const hit of dictHits) {
-                if (dictData[hit.file] && Object.prototype.hasOwnProperty.call(dictData[hit.file], hit.key)) {
-                    delete dictData[hit.file][hit.key];
-                    touched.add(hit.file);
-                }
-            }
-            for (const dictFile of touched) writeSortedDictFile(dictFile, dictData[dictFile]);
-            pruned = touched.size > 0;
-            console.log(`  [√] 已清理 ${dictHits.length} 个废弃词条`);
-        } else {
-            console.log('  [提示] 默认只读模式未修改词典；如需删除请显式传入 --prune');
-        }
+        console.log('  [提示] 默认只读模式未修改词典；如需清理全量未命中历史条目，可运行 npm run prune-dead');
     } else {
         console.log('  [√] 未发现已废弃词条');
     }
 
-    return { redundancies, deadKeys, dictHits, totalEntries, coveredInCorpus, pruned };
+    return { redundancies, deadKeys, dictHits, totalEntries, coveredInCorpus };
 }
 
 function extractRuleLiteralChunks(pattern) {
@@ -194,8 +212,180 @@ function existsInBinary(buf, str) {
     return variants.some(variant => buf.includes(Buffer.from(variant, 'utf8')));
 }
 
+function buildTemplateProbes(entry) {
+    const numVals = ['1', '5', '12'];
+    const textSets = [
+        ['SampleName', 'WorkspaceA', 'ItemOne', 'AlphaVal'],
+        ['Example Item', 'Target Value', 'Second Part', 'Extra Info'],
+        ['foo_1', 'bar_2', 'baz_3', 'qux_4']
+    ];
+    const probes = [];
+    for (let p = 0; p < 3; p++) {
+        let out = '';
+        for (let i = 0; i < entry.segments.length; i++) {
+            const seg = entry.segments[i].replace(/([A-Za-z]+)\(s\)/g, p === 0 ? '$1' : '$1s');
+            out += seg;
+            if (i < entry.slots.length) {
+                out += entry.slots[i].kind === 'num' ? numVals[p] : textSets[p][i % textSets[p].length];
+            }
+        }
+        const norm = utils.normalizeText(out);
+        if (norm) probes.push(norm);
+    }
+    return Array.from(new Set(probes));
+}
+
+function auditTemplateRuleOverlaps({ templateEntries = [], rawRules = [], mergedRules = null } = {}) {
+    const effectiveMerged = Array.isArray(mergedRules)
+        ? mergedRules
+        : templateCompiler.compileAndMergeRules(
+            Object.fromEntries(templateEntries.map(e => [e.sourceKey, e.zhSegments.map((s, idx) => (idx < e.zhOrder.length ? `${s}{${e.zhOrder[idx]}}` : s)).join('')])),
+            rawRules
+        ).mergedRules;
+
+    const rawRuleSet = new Set(rawRules || []);
+    const rawRuleIndexMap = new Map((rawRules || []).map((r, idx) => [r, idx]));
+    const entryByRule = new Map((templateEntries || []).map(e => [e.rule, e]));
+    const compiled = effectiveMerged.map((rule, idx) => ({
+        idx,
+        rule,
+        isRaw: rawRuleSet.has(rule),
+        regex: new RegExp(rule.pattern, rule.caseSensitive ? '' : 'i')
+    }));
+
+    const shadowedTemplates = [];
+    const crossFileDuplicates = [];
+
+    for (const item of compiled) {
+        const entry = entryByRule.get(item.rule);
+        if (!entry) continue;
+        const probes = buildTemplateProbes(entry);
+        if (probes.length === 0) continue;
+
+        let shadowedByRule = null;
+        for (let j = 0; j < item.idx; j++) {
+            const prev = compiled[j];
+            if (probes.every(pr => prev.regex.test(pr))) {
+                shadowedByRule = prev.rule;
+                const prevEntry = entryByRule.get(prev.rule);
+                shadowedTemplates.push({
+                    key: entry.sourceKey,
+                    pattern: entry.rule.pattern,
+                    bySource: prev.isRaw ? 'rules.json' : 'templates.json',
+                    byPattern: prev.rule.pattern,
+                    byKey: prevEntry ? prevEntry.sourceKey : null,
+                    byRuleIndex: prev.isRaw ? rawRuleIndexMap.get(prev.rule) : null
+                });
+                break;
+            }
+        }
+
+        const tplHasTransOrSafe = entry.slots.some(s => s.kind === 'trans' || s.kind === 'safe');
+        for (const other of compiled) {
+            if (!other.isRaw || other.rule === shadowedByRule) continue;
+            if (!probes.every(pr => {
+                if (!other.regex.test(pr)) return false;
+                return pr.replace(item.regex, item.rule.replacement) === pr.replace(other.regex, other.rule.replacement);
+            })) continue;
+            const rawHasRawGroups = Array.isArray(other.rule.rawGroups) && other.rule.rawGroups.length > 0;
+            if (tplHasTransOrSafe && rawHasRawGroups) continue;
+            crossFileDuplicates.push({
+                key: entry.sourceKey,
+                ruleIndex: rawRuleIndexMap.get(other.rule),
+                rulePattern: other.rule.pattern
+            });
+            break;
+        }
+    }
+
+    return { shadowedTemplates, crossFileDuplicates };
+}
+
+function extractExprValueLiterals(exprStr) {
+    if (!exprStr || !/["'`]/.test(exprStr)) return [];
+    const acorn = getAcorn();
+    let exprAst = null;
+    try {
+        exprAst = acorn.parseExpressionAt(exprStr, 0, { ecmaVersion: 'latest' });
+    } catch {
+        try {
+            exprAst = acorn.parseExpressionAt(`(${exprStr})`, 0, { ecmaVersion: 'latest' });
+        } catch {
+            return [];
+        }
+    }
+    const literals = [];
+    const walkVal = node => {
+        if (!node || typeof node !== 'object') return;
+        switch (node.type) {
+            case 'Literal':
+                if (typeof node.value === 'string') literals.push(node.value);
+                return;
+            case 'TemplateLiteral':
+                for (const q of node.quasis || []) {
+                    const v = q?.value?.cooked ?? q?.value?.raw ?? '';
+                    if (v) literals.push(v);
+                }
+                for (const ex of node.expressions || []) walkVal(ex);
+                return;
+            case 'ConditionalExpression':
+                walkVal(node.consequent);
+                walkVal(node.alternate);
+                return;
+            case 'LogicalExpression':
+                if (node.operator === '&&') {
+                    walkVal(node.right);
+                } else {
+                    walkVal(node.left);
+                    walkVal(node.right);
+                }
+                return;
+            case 'BinaryExpression':
+                if (node.operator === '+') {
+                    walkVal(node.left);
+                    walkVal(node.right);
+                }
+                return;
+            case 'ParenthesizedExpression':
+                walkVal(node.expression);
+                return;
+            case 'SequenceExpression':
+                if (Array.isArray(node.expressions) && node.expressions.length > 0) {
+                    walkVal(node.expressions[node.expressions.length - 1]);
+                }
+                return;
+            default:
+                return;
+        }
+    };
+    walkVal(exprAst);
+    return literals;
+}
+
+function findUntranslatedExprLiterals(tpl, code, translator) {
+    const hits = [];
+    for (const expr of tpl.exprs || []) {
+        const exprStr = code.slice(expr.start, expr.end);
+        for (const lit of extractExprValueLiterals(exprStr)) {
+            const norm = utils.normalizeText(lit);
+            if (!norm || /[\u4e00-\u9fff]/.test(norm) || !/[a-zA-Z]{2,}/.test(norm)) continue;
+            const nonTech = (norm.match(/\b[A-Za-z]{2,}\b/g) || [])
+                .filter(word => !ALLOWED_TEMPLATE_TECH_WORDS.has(word.toLowerCase()));
+            if (nonTech.length === 0) continue;
+            const translated = translator && typeof translator.translateString === 'function'
+                ? translator.translateString(lit)
+                : null;
+            const canTranslate = Boolean(translated && translated !== lit);
+            if (canTranslate || extractor.isLikelyUserFacingText(norm)) {
+                hits.push(norm);
+            }
+        }
+    }
+    return hits;
+}
+
 function auditFullLiveness(liveness, options = {}) {
-    const { decodedSources = '', tplMatchers = [], lsBinaryBuf = null, cloudTextSet = null, cloudRuleSet = null } = liveness || {};
+    const { decodedSources = '', currentTextSet = null, tplMatchers = [], lsBinaryBuf = null, cloudTextSet = null, cloudTemplateSet = null, cloudRuleSet = null } = liveness || {};
     const { loaded = null, pruneDead = false } = options;
     const state = loaded || loadExistingTranslations();
     const dictData = state.rawByFile || loadRawDictionaries();
@@ -207,6 +397,7 @@ function auditFullLiveness(liveness, options = {}) {
             const lowerKey = utils.normalizeText(key).toLowerCase();
             if (!lowerKey) continue;
             if (cloudTextSet && cloudTextSet.has(lowerKey)) continue;
+            if (currentTextSet && currentTextSet.has(lowerKey)) continue;
             if (decodedSources.includes(lowerKey)) continue;
             if (tplMatchers.some(re => re.test(lowerKey))) continue;
             if (existsInBinary(lsBinaryBuf, key)) continue;
@@ -214,7 +405,34 @@ function auditFullLiveness(liveness, options = {}) {
         }
     }
 
-    const rawRules = utils.loadRules();
+    const templatesObj = state.templatesObj || utils.loadTemplates();
+    const templateEntries = state.templateEntries || templateCompiler.compileAndMergeRules(templatesObj, []).templateEntries;
+    const seenTemplates = new Map();
+    const duplicateTemplates = [];
+    const deadTemplates = [];
+    const deadTemplateKeys = new Set();
+
+    for (const entry of templateEntries) {
+        const lowerKey = utils.normalizeText(entry.sourceKey).toLowerCase();
+        if (seenTemplates.has(lowerKey)) {
+            duplicateTemplates.push({ key: entry.sourceKey, prevKey: seenTemplates.get(lowerKey) });
+        } else {
+            seenTemplates.set(lowerKey, entry.sourceKey);
+        }
+
+        if (cloudTemplateSet && cloudTemplateSet.has(entry.sourceKey)) continue;
+        const chunks = entry.fixedChunks && entry.fixedChunks.length > 0
+            ? entry.fixedChunks
+            : extractRuleLiteralChunks(entry.rule.pattern);
+        if (chunks.length === 0) continue;
+        const hitJs = chunks.some(chunk => decodedSources.includes(utils.normalizeText(chunk).toLowerCase()));
+        if (hitJs) continue;
+        if (chunks.some(chunk => existsInBinary(lsBinaryBuf, chunk))) continue;
+        deadTemplates.push({ key: entry.sourceKey, zh: templatesObj[entry.sourceKey] });
+        deadTemplateKeys.add(entry.sourceKey);
+    }
+
+    const rawRules = state.rawRules || utils.loadRules();
     const seenPatterns = new Map();
     const duplicateRules = [];
     const deadRules = [];
@@ -239,8 +457,14 @@ function auditFullLiveness(liveness, options = {}) {
         deadRuleIdx.add(i);
     }
 
+    const { shadowedTemplates, crossFileDuplicates } = auditTemplateRuleOverlaps({
+        templateEntries,
+        rawRules,
+        mergedRules: state.mergedRules
+    });
+
     let pruned = false;
-    if (pruneDead && (deadStatic.length > 0 || deadRules.length > 0)) {
+    if (pruneDead && (deadStatic.length > 0 || deadTemplates.length > 0 || deadRules.length > 0)) {
         const touched = new Set();
         for (const entry of deadStatic) {
             if (dictData[entry.file] && Object.prototype.hasOwnProperty.call(dictData[entry.file], entry.key)) {
@@ -249,6 +473,11 @@ function auditFullLiveness(liveness, options = {}) {
             }
         }
         for (const dictFile of touched) writeSortedDictFile(dictFile, dictData[dictFile]);
+        if (deadTemplates.length > 0) {
+            const nextTemplates = { ...templatesObj };
+            for (const key of deadTemplateKeys) delete nextTemplates[key];
+            writeSortedDictFile('templates.json', nextTemplates);
+        }
         if (deadRules.length > 0) {
             const nextRules = rawRules.filter((_, idx) => !deadRuleIdx.has(idx));
             fs.writeFileSync(
@@ -260,23 +489,55 @@ function auditFullLiveness(liveness, options = {}) {
         pruned = true;
     }
 
-    return { deadStatic, deadRules, duplicateRules, pruned };
+    return { deadStatic, deadTemplates, duplicateTemplates, deadRules, duplicateRules, shadowedTemplates, crossFileDuplicates, pruned };
 }
 
-function auditBundleRewriteQuality({ mainJs, translator, config, fragmentEntries, fragments }) {
+function auditBundleRewriteQuality({ mainJs, mainAnalysis, translator, config, fragmentEntries, fragments }) {
     const { code: rewrittenMain } = bundleRewriter.rewriteBundleSource(mainJs, translator, config);
     new vm.Script(rewrittenMain, { filename: 'main.js' });
 
-    const mixedTemplates = [];
-    for (const tpl of bundleRewriter.extractReactUiTemplates(rewrittenMain, utils.normalizeText)) {
+    const rewrittenUi = astAnalyzer.analyzeJs(rewrittenMain, {
+        collectStrings: false,
+        collectTemplates: true,
+        collectUi: true,
+        normalizeFn: utils.normalizeText
+    });
+    const mixedMap = new Map();
+    const recordMixed = (raw, items) => {
+        if (!items || items.length === 0) return;
+        let bucket = mixedMap.get(raw);
+        if (!bucket) {
+            bucket = new Set();
+            mixedMap.set(raw, bucket);
+        }
+        for (const item of items) bucket.add(item);
+    };
+
+    for (const tpl of rewrittenUi.reactUiTemplates) {
         if (!/[\u4e00-\u9fff]/.test(tpl.raw)) continue;
         const staticPart = tpl.raw
             .replace(/\$\{(?:[^{}]|\{[^{}]*\})*\}/g, ' ')
             .replace(/\bBuild\s+with\b/gi, ' ');
         const residual = (staticPart.match(/\b[A-Za-z]{2,}\b/g) || [])
             .filter(word => !ALLOWED_TEMPLATE_TECH_WORDS.has(word.toLowerCase()));
-        if (residual.length > 0) mixedTemplates.push({ raw: tpl.raw, residual });
+        recordMixed(tpl.raw, residual);
     }
+
+    for (const tpl of [...rewrittenUi.allTemplates, ...rewrittenUi.allConcatTemplates]) {
+        if (!/[\u4e00-\u9fff]/.test(tpl.quasis.join(''))) continue;
+        const exprResiduals = findUntranslatedExprLiterals(tpl, rewrittenMain, translator);
+        if (exprResiduals.length > 0) {
+            const raw = tpl.quasis.map((q, idx) => (
+                idx < tpl.exprs.length ? `${q}\${${rewrittenMain.slice(tpl.exprs[idx].start, tpl.exprs[idx].end)}}` : q
+            )).join('');
+            recordMixed(raw, exprResiduals);
+        }
+    }
+
+    const mixedTemplates = Array.from(mixedMap.entries()).map(([raw, set]) => ({
+        raw,
+        residual: Array.from(set)
+    }));
 
     const trackedRules = (fragmentEntries || []).map(entry => ({
         sourceKey: entry.sourceKey,
@@ -292,7 +553,10 @@ function auditBundleRewriteQuality({ mainJs, translator, config, fragmentEntries
     }));
     const ruleByKey = new Map(trackedRules.map(rule => [rule.sourceKey, rule]));
 
-    for (const ceFrame of bundleRewriter.extractReactUiMultiChild(mainJs, utils.normalizeText)) {
+    const multiChildFrames = mainAnalysis
+        ? mainAnalysis.reactUiMultiChild
+        : astAnalyzer.analyzeJs(mainJs, { collectStrings: false, collectTemplates: false, collectUi: true, normalizeFn: utils.normalizeText }).reactUiMultiChild;
+    for (const ceFrame of multiChildFrames) {
         const sim = utils.normalizeText(ceFrame.flat);
         const stripped = utils.normalizeText(ceFrame.flat.replace(/^1+(?=[A-Za-z])/, ''));
         for (const rule of trackedRules) {
@@ -331,10 +595,10 @@ function auditBundleRewriteQuality({ mainJs, translator, config, fragmentEntries
 }
 
 module.exports = {
-    DICT_FILES: utils.DICT_FILES,
     validateRegexRules,
     loadExistingTranslations,
     auditAndCleanDictionaries,
+    auditTemplateRuleOverlaps,
     auditFullLiveness,
     auditBundleRewriteQuality
 };

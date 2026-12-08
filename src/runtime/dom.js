@@ -42,6 +42,12 @@ function installDomTranslator(translator, config) {
         const BYPASS_ROLE_SET = new Set((cfg.bypassRoles || []).map(r => r.toLowerCase()));
         const CODE_EDITOR_KEYWORDS = cleanList(cfg.codeEditorKeywords);
         const CONV_ROW_ALLOWED = new Set(cfg.conversationRowAllowedTexts || []);
+        const PROTECTED_ATTRS = new Map();
+        for (const [attrName, vals] of Object.entries(cfg.protectedAttrs || {})) {
+            if (Array.isArray(vals) && vals.length > 0) {
+                PROTECTED_ATTRS.set(attrName.toLowerCase(), new Set(vals.map(v => String(v))));
+            }
+        }
 
         const hardClassParts = [];
         if (BLOCKED_CLASS_SUBSTRINGS.length) hardClassParts.push(BLOCKED_CLASS_SUBSTRINGS.map(escapeRegExp).join('|'));
@@ -55,14 +61,15 @@ function installDomTranslator(translator, config) {
         const FRAGMENT_RULES = (cfg.fragmentPatterns || []).map(fp => ({
             containerSelector: fp.containerSelector || '',
             containerRe: new RegExp(fp.containerPattern, 'i'),
+            matchNested: Boolean(fp.matchNested),
             replacements: (fp.nodeReplacements || []).map(nr => ({
                 matchRe: new RegExp(nr.match, 'i'),
                 replace: nr.replace,
-                normalizeEllipsis: Boolean(nr.normalizeEllipsis),
                 formatAll: nr.formatGroups === true,
                 formatGroupSet: Array.isArray(nr.formatGroups) ? new Set(nr.formatGroups) : null
             }))
         }));
+        const HAS_NESTED_FRAGMENT_RULES = FRAGMENT_RULES.some(r => r.matchNested);
 
         const fragmentMatchSources = [];
         for (let i = 0; i < FRAGMENT_RULES.length; i++) {
@@ -182,7 +189,7 @@ function installDomTranslator(translator, config) {
 
         function translateSingleAttribute(node, attr) {
             const val = node.getAttribute(attr);
-            if (!val || (attr === 'aria-label' && val.trim() === 'Cancel')) return;
+            if (!val || PROTECTED_ATTRS.get(attr.toLowerCase())?.has(val.trim())) return;
             let attrMap = translatedAttrs.get(node);
             if (attrMap && attrMap[attr] === val) return;
             const trans = translator.translateString(val);
@@ -206,26 +213,62 @@ function installDomTranslator(translator, config) {
         function tryTranslateSiblingFragment(node, val) {
             if (!FRAGMENT_NODE_PREFILTER_RE || !FRAGMENT_NODE_PREFILTER_RE.test(val)) return false;
             const parentEl = getParentOrHost(node);
-            if (!parentEl || !parentEl.childNodes || parentEl.childNodes.length < 2 || parentEl.childNodes.length > 16 || parentEl.childElementCount > 6) {
-                return false;
-            }
+            if (!parentEl) return false;
+            const directEligible = Boolean(
+                parentEl.childNodes && parentEl.childNodes.length >= 2 && parentEl.childNodes.length <= 16 && (parentEl.childElementCount || 0) <= 6
+            );
+            if (!directEligible && !HAS_NESTED_FRAGMENT_RULES) return false;
+
             let parentText = null;
+            let nestedContainers = null;
+            const getNestedContainers = () => {
+                if (nestedContainers !== null) return nestedContainers;
+                nestedContainers = [];
+                let cur = parentEl;
+                for (let depth = 0; cur && depth < 4; depth++) {
+                    const tag = cur.tagName ? cur.tagName.toUpperCase() : '';
+                    if (tag === 'BODY' || tag === 'HTML') break;
+                    if (cur.childNodes && cur.childNodes.length >= 2 && cur.childNodes.length <= 24 && (cur.childElementCount || 0) <= 12) {
+                        const txt = depth === 0 && parentText !== null ? parentText : normalize(cur.textContent);
+                        if (txt && txt.length <= 1200) {
+                            nestedContainers.push({ el: cur, text: txt });
+                        }
+                    }
+                    cur = getParentOrHost(cur);
+                }
+                return nestedContainers;
+            };
+
             for (let i = 0; i < FRAGMENT_RULES.length; i++) {
                 const rule = FRAGMENT_RULES[i];
-                if (rule.containerSelector && !parentEl.matches?.(rule.containerSelector)) continue;
-                if (parentText === null) {
-                    parentText = normalize(parentEl.textContent);
-                    if (!parentText) return false;
+                let containerMatched = false;
+                if (rule.matchNested) {
+                    const candidates = getNestedContainers();
+                    for (let c = 0; c < candidates.length; c++) {
+                        const cand = candidates[c];
+                        if (rule.containerSelector && !cand.el.matches?.(rule.containerSelector)) continue;
+                        if (rule.containerRe.test(cand.text)) {
+                            containerMatched = true;
+                            break;
+                        }
+                    }
+                } else if (directEligible) {
+                    if (rule.containerSelector && !parentEl.matches?.(rule.containerSelector)) continue;
+                    if (parentText === null) {
+                        parentText = normalize(parentEl.textContent);
+                    }
+                    if (parentText && rule.containerRe.test(parentText)) {
+                        containerMatched = true;
+                    }
                 }
-                if (!rule.containerRe.test(parentText)) continue;
+                if (!containerMatched) continue;
+
                 for (let j = 0; j < rule.replacements.length; j++) {
                     const rep = rule.replacements[j];
                     const match = val.match(rep.matchRe);
                     if (!match) continue;
                     let replaced = rep.replace;
-                    if (rep.normalizeEllipsis) {
-                        replaced = replaced.replace('$1', (val.includes('...') || val.includes('…')) ? '...' : '');
-                    } else if (match.length > 1) {
+                    if (match.length > 1) {
                         for (let g = match.length - 1; g >= 1; g--) {
                             let groupVal = match[g] !== undefined ? match[g] : '';
                             if (groupVal && (rep.formatAll || (rep.formatGroupSet && rep.formatGroupSet.has(g)))) {
