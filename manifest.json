@@ -3,7 +3,7 @@
   "repo": "kyroli/antigravity-cn-l10n",
   "branch": "main",
   "targetVersion": "2.39.0",
-  "revision": "2868c252a7d3",
+  "revision": "91c78156799f",
   "files": {
     "Antigravity-L10n.bat": {
       "sha256": "d02b19f7a3397c229f50835adb3420b490a5c9f074b7da0d5fb7168c3d99e8c9",
@@ -18,8 +18,8 @@
       "size": 60905
     },
     "dicts/common.json": {
-      "sha256": "60dc4cbdcdd40c169dd20085ae912bfcf14e4c7e0a460e622740924d48a61e66",
-      "size": 332104
+      "sha256": "911bc78c6ca9c7eaa0825f026f27248bef6fd167b4bc28153862ee3462531c62",
+      "size": 334413
     },
     "dicts/config.json": {
       "sha256": "1f3de811ef4d512e7599e39a8340396c35f15d6e129ba8ba2acbd41109d20574",
