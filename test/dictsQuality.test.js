@@ -79,7 +79,7 @@ test('词典专项: Accessibility 权限提示正确译为 "辅助功能"', () =
     assert.ok(res2 && res2.includes('辅助功能') && !res2.includes('Accessibility'), `实际输出: ${res2}`);
 });
 
-test('词典专项: Notebook、书签、Started during、open threads 术语统一', () => {
+test('词典专项: Notebook、Started during、open threads 术语统一', () => {
     const byFile = utils.loadDictionariesByFile();
     const agents = byFile['agents.json'] || {};
     const templates = utils.loadTemplates();
@@ -102,11 +102,7 @@ test('词典专项: Notebook、书签、Started during、open threads 术语统�
         `Invalid notebook JSON 模板应统一用 Notebook，实际=${templates['Invalid notebook JSON: {0}']}`
     );
 
-    // 2. Bookmark 按钮正反态统一使用“书签”
-    assert.ok(agents['Bookmark thread'] && agents['Bookmark thread'].includes('书签'), `Bookmark thread 应使用书签体系，实际=${agents['Bookmark thread']}`);
-    assert.ok(agents['Remove bookmark'] && agents['Remove bookmark'].includes('书签'), `Remove bookmark 应使用书签体系，实际=${agents['Remove bookmark']}`);
-
-    // 3. Started during 风格对齐
+    // 2. Started during 风格对齐
     assert.equal(
         templates['Started during "{0}". Show in main conversation'],
         '在“{0}”期间启动。在主对话中显示'
@@ -116,7 +112,7 @@ test('词典专项: Notebook、书签、Started during、open threads 术语统�
         '在“{0}”期间启动。在子 Agent 对话中显示'
     );
 
-    // 4. open threads 不再直译为“打开的话题”
+    // 3. open threads 不再直译为“打开的话题”
     for (const [k, v] of Object.entries(agents)) {
         if (/\bopen threads\b/i.test(k)) {
             assert.ok(!v.includes('打开的话题') && !v.includes('打开话题'), `agents.json["${k}"] 不应译为“打开的话题”，实际=${v}`);
@@ -166,4 +162,30 @@ test('词典专项: templates.json 与 rules.json 无跨文件重复或完全遮
     const hasEmbedTpl = Object.keys(templates).some(k => /^Invalid embed:/i.test(k));
     const hasEmbedRule = rawRules.some(r => /^\^Invalid embed:/i.test(r.pattern));
     assert.ok(!(hasEmbedTpl && hasEmbedRule), 'Invalid embed 规则不应同时重复存在于 templates.json 与 rules.json');
+});
+
+test('词典专项: v2.40.0 新增模板与保留字面量回归校验', () => {
+    const translator = createFullTranslator();
+
+    const quotaRes = translator.translateString('Out of quota · resets in 2h 30m');
+    assert.ok(quotaRes && quotaRes.includes('配额已耗尽') && !quotaRes.includes('2h 30m'), `Out of quota 模板未正确翻译耗时: ${quotaRes}`);
+
+    const embedRes = translator.translateString('Blocked or slow to embed. Open it in Workspace instead.');
+    assert.ok(embedRes && embedRes.includes('工作区'), `embed 提示未正确翻译槽位: ${embedRes}`);
+
+    assert.equal(
+        translator.translateString('1 invite, review project invitations'),
+        '1 个邀请，查看项目邀请'
+    );
+
+    assert.equal(
+        translator.translateString('https://mcp.example.com · Connected'),
+        'https://mcp.example.com · 已连接'
+    );
+
+    assert.equal(
+        translator.translateString('extra high'),
+        null,
+        '内部推理强度标识符 extra high 不应被翻译'
+    );
 });

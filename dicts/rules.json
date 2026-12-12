@@ -1086,6 +1086,20 @@
         "replacement": "取消置顶$1"
     },
     {
+        "pattern": "^Mute (?!Antigravity\\b|mic\\b|tab\\b)([^.!?\\n]{1,40})$",
+        "replacement": "静音 $1",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
+        "pattern": "^Unmute (?!Antigravity\\b|mic\\b|tab\\b)([^.!?\\n]{1,40})$",
+        "replacement": "取消静音 $1",
+        "rawGroups": [
+            1
+        ]
+    },
+    {
         "pattern": "^Pin Entire ([^.!?\\n]{1,30})$",
         "replacement": "置顶整个$1"
     },

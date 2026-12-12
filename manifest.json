@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "repo": "kyroli/antigravity-cn-l10n",
   "branch": "main",
-  "targetVersion": "2.39.0",
-  "revision": "91c78156799f",
+  "targetVersion": "2.40.0",
+  "revision": "62fa990daa73",
   "files": {
     "Antigravity-L10n.bat": {
       "sha256": "d02b19f7a3397c229f50835adb3420b490a5c9f074b7da0d5fb7168c3d99e8c9",
@@ -14,35 +14,35 @@
       "size": 745
     },
     "dicts/agents.json": {
-      "sha256": "27bcb2e6d98a6c3317328a2d523aef16d19fd02ae76c4a33b3d6359f4417907f",
-      "size": 60905
+      "sha256": "ca98625f5dcbde97cb9514ac347aa37c2ee57be283332aac276126b1792f1cb9",
+      "size": 59448
     },
     "dicts/common.json": {
-      "sha256": "911bc78c6ca9c7eaa0825f026f27248bef6fd167b4bc28153862ee3462531c62",
-      "size": 334413
+      "sha256": "692ad87f25218815a5e2c4629aa4c85323aef6deed6d4371d8a5d611ff1eae84",
+      "size": 335216
     },
     "dicts/config.json": {
       "sha256": "1f3de811ef4d512e7599e39a8340396c35f15d6e129ba8ba2acbd41109d20574",
       "size": 26975
     },
     "dicts/fragments.json": {
-      "sha256": "82c0a22756ec8c02beb182c4bdad8d32283b10ca8c4956f0f9c4f13853caaae3",
-      "size": 9937
+      "sha256": "f53fc92847aaac0048268518d9cdd5dbbfe2209080682684c1a66bf9e13593de",
+      "size": 9980
     },
     "dicts/menus.json": {
-      "sha256": "48a3ab2c4c9d52d8bbc64af90301d2c33e931783410e32126508add15233d057",
-      "size": 20861
+      "sha256": "710c9698963638761e2be7c05bb648490a307d58d1b571c35e8d5ed34b0770c2",
+      "size": 20814
     },
     "dicts/rules.json": {
-      "sha256": "b28a1ef252f952df8461892b23338bb256f6d1fa479fbbce613b2cc8fc5100d4",
-      "size": 50608
+      "sha256": "d63a9fc0949bca5d4ebf7bce0e9320b8b99c334fd9a45750e854c618f5b9917d",
+      "size": 50966
     },
     "dicts/templates.json": {
-      "sha256": "3a4eb7d50f6d3aa868ec9dca3c59e22efd1f90fa0345e9cd67e7a1e17ce4df10",
-      "size": 74215
+      "sha256": "54f2cb5e7a3e96714cdde51a29cb3b5ec7eaeafdbb8269abe4a56712001d694e",
+      "size": 74830
     },
     "package.json": {
-      "sha256": "e70e5cf839c61242272ce799c7a65c20d10abfd1dfeb70ec2c60f8eb1150ae90",
+      "sha256": "be6fc66fd878b1cddc1f7b128fa4c44c38be061c69ef87c6ac981595c2eaf70a",
       "size": 619
     },
     "patch.js": {

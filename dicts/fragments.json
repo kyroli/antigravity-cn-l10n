@@ -37,6 +37,7 @@
     "Include at least one positive {0} anchor clause on {1}.": "请至少包含一个正向 {0} 锚定子句（针对 {1}）。",
     "Inspect live bindings or record custom key chords filtered to {0} commands.": "查看实时键位绑定，或录制筛选为 {0} 命令的自定义快捷键。",
     "Intended primarily for previewing local development servers (e.g., {0}).": "主要用于预览本地开发服务器（例如 {0}）。",
+    "Invited by @{0}": "邀请人：@{0}",
     "{*} Keep track of your current AI Credits in the {0}.": "{*} 您可以在 {0} 中查看当前的 AI 额度。",
     "{*}Learn more by visiting our {0}.": "{*}请访问我们的 {0} 了解更多。",
     "Long pages like this one will be broken down into outlines and read as needed. Read more at our {0}.": "此类长页面将被拆分为大纲并按需读取。更多详情请参阅我们的 {0}。",
